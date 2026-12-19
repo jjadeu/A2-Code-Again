@@ -20,6 +20,7 @@
   --c1:var(--m);--c2:calc(var(--m) + var(--cw) + var(--g));--c3:calc(var(--m) + 2 * (var(--cw) + var(--g)));
   --display:'Bugrino',serif;--text:'PP Neue Montreal',sans-serif;
   --fs:12px;--fs-l:13px;--fs-d:calc(var(--u) * 1.65);--fs-w:calc(var(--u) * 1.15);
+  --fs-k:min(calc(var(--u) * 2.1),calc(var(--cwid) / 15));
   --blue:#4169E1;--ink:#0b0b0b;--paper:#fafaf7;--dk:#0a0a0a;--lt:241,240,236;
   --e:cubic-bezier(.77,0,.18,1)
 }
@@ -43,13 +44,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .s2{grid-column:span 2}.s3{grid-column:span 3}.c3{grid-column:3}.c5{grid-column:5}.end{justify-self:end;text-align:right}
 #grain{position:fixed;inset:0;z-index:95;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
-/* top information bar: one row of the five-column grid, content changes per section */
+/* global navigation: one fixed row of the five-column grid, identical in every section */
 #bar{position:fixed;left:0;top:var(--u);z-index:75;line-height:var(--u);pointer-events:none;transition:color .6s}
-#bar .c{overflow:hidden;pointer-events:auto}
-#bar .c>div{display:grid}
-#bar button{color:inherit;opacity:.5;transition:opacity .2s}
-#bar button:hover,#bar button.on{opacity:1}
-#bar .nav{display:flex;gap:var(--u)}
+#bar>*{pointer-events:auto;justify-self:start;white-space:nowrap;opacity:.45;transition:opacity .2s}
+#bar button:hover,#bar .on{opacity:1}
+#bar .off{opacity:.2;cursor:default}
+#bar .b1{grid-column:1/span 2}#bar .b3{grid-column:3}#bar .b4{grid-column:4}#bar .b5{grid-column:5}
 body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
 
 /* 1 · personality map */
@@ -88,18 +88,18 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
 #cur.flip #cmt{left:auto;right:var(--u);text-align:right}
 #cur.flip #cmt span{justify-self:end}
 .pin{position:absolute;left:0;top:0;width:var(--u);height:var(--u);margin:calc(var(--u) / -2);border:1px solid var(--ink);border-radius:50%;pointer-events:none}
-#cta{display:flex;gap:var(--u);font-weight:600;font-size:var(--fs-l);text-transform:uppercase;letter-spacing:.02em;border-bottom:1px solid;height:calc(var(--u) * 2)}
-#cta span{transition:transform .4s var(--e)}
-#cta:hover span{transform:translateX(var(--u))}
 .hint{opacity:.6}
 
 #curtain{position:fixed;inset:0;z-index:85;pointer-events:none}
 #curtain i{position:absolute;top:0;bottom:0;width:25.3%;background:var(--ink);clip-path:inset(0 100% 0 0)}
 
-/* 2.2 · kinetic type: a rolling reel in a small eased window, centred on the page-centre dot */
-#kt{position:absolute;left:var(--cx);top:var(--cy);transform:translate(-50%,-50%);font:400 var(--fs-d)/calc(var(--u) * 2) var(--display);height:calc(var(--u) * 2);overflow:hidden;white-space:nowrap;width:0;perspective:300px}
-#kh{display:block;will-change:transform}
-#kh span{display:block;width:max-content;height:calc(var(--u) * 2);backface-visibility:hidden}
+/* 2.2 · kinetic type: left-anchored on a dot; "part/full" and the last word are separate reels, "-time" never moves */
+#kt{position:absolute;left:var(--kx,var(--c2));top:calc(var(--cy) - var(--u) * 2);display:flex;height:calc(var(--u) * 3);font:400 var(--fs-k)/calc(var(--u) * 3) var(--display);white-space:pre}
+.kr,#k2{display:block;height:calc(var(--u) * 3);overflow:hidden}
+.kr{width:0;perspective:300px}
+.kh{display:block;will-change:transform}
+.kh span{display:block;width:max-content;height:calc(var(--u) * 3);backface-visibility:hidden}
+#k2 i{display:block;font-style:normal;transform:translateY(105%)}
 #kdots{display:flex;gap:var(--u);align-items:center;height:calc(var(--u) * 2)}
 #kdots i{width:7px;height:7px;border-radius:50%;border:1px solid var(--ink);transition:background .3s}
 #kdots i.on{background:var(--ink)}
@@ -133,7 +133,15 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
 /* 3 · archive: columns 1–2 hold the index, columns 3–5 the scrolling project */
 #s-work{--bg:var(--dk);--dot:rgba(241,240,236,.12);--hl:rgba(127,127,127,.32);color:rgba(var(--lt),.92);z-index:5}
 .dim{color:rgba(var(--lt),.45)}
-.hab{position:absolute;left:var(--c2);top:calc(var(--u) * 6);width:var(--cw);display:grid;row-gap:var(--u)}
+/* project information row, directly under the navigation */
+#meta{position:absolute;left:0;top:calc(var(--u) * 3);line-height:var(--u)}
+#meta .c{overflow:hidden}
+#meta .c>div{display:grid}
+#meta .m2{grid-column:2}#meta .m3{grid-column:3}#meta .m4{grid-column:4}#meta .m5{grid-column:5}
+#meta button{opacity:.5;transition:opacity .2s}
+#meta button:hover,#meta button.on{opacity:1}
+#meta .nav{display:flex;gap:var(--u)}
+.hab{position:absolute;left:var(--c2);top:calc(var(--u) * 8);width:var(--cw);display:grid;row-gap:var(--u)}
 #index{position:absolute;left:var(--c1);width:calc(var(--cw) * 2 + var(--g));top:calc(var(--H) - var(--u) * (6 + var(--n) * 2));list-style:none;box-shadow:inset 0 1px var(--hl)}
 #index li{height:calc(var(--u) * 2)}
 #index button{display:grid;grid-template-columns:var(--cw) var(--cw);column-gap:var(--g);width:100%;height:calc(var(--u) * 2);line-height:calc(var(--u) * 2);border-bottom:1px solid var(--hl);color:rgba(var(--lt),.3);transition:color .2s}
@@ -144,7 +152,7 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
 #index .t{flex:1;overflow:hidden;text-overflow:ellipsis}
 .hf{position:absolute;left:var(--c1);top:calc(var(--H) - var(--u) * 4);width:calc(var(--cw) * 2 + var(--g));display:flex;justify-content:space-between;align-items:end}
 .hf button{color:rgba(var(--lt),.45)}.hf button:hover{color:rgba(var(--lt),.95)}
-.hr{position:absolute;left:var(--c3);width:calc(var(--cw) * 3 + var(--g) * 2);top:calc(var(--u) * 6);bottom:0;overflow:auto;scrollbar-width:none}
+.hr{position:absolute;left:var(--c3);width:calc(var(--cw) * 3 + var(--g) * 2);top:calc(var(--u) * 8);bottom:0;overflow:auto;scrollbar-width:none}
 .hr::-webkit-scrollbar{display:none}
 .g3{display:grid;grid-template-columns:repeat(3,var(--cw));column-gap:var(--g)}
 .stack{margin-top:calc(var(--u) * 8);display:grid;row-gap:calc(var(--u) * 8)}
@@ -169,22 +177,17 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
  /* bottom bands stack into single-unit rows on phones; the last row still ends two units above the frame */
  .bot{top:auto;bottom:calc(100% - var(--H) + var(--u) * 2);height:auto;line-height:var(--u);grid-auto-rows:var(--u);row-gap:var(--u)}
  .bot>*{grid-column:1/-1!important}
- #cta,#kdots{height:var(--u)}
- #bar .nav{flex-direction:column;gap:0}
- #bar .c1{grid-column:1/span 3}
- #bar .c2{grid-column:4/span 2}
- #bar[data-s=s-work] .c4{grid-column:2/span 2}
- #bar[data-s=s-work] .c5{grid-column:4/span 2}
- #bar[data-s=s-work] .c1{grid-column:1/span 3;grid-row:1}
- #bar[data-s=s-work] .c2{grid-column:4/span 2;grid-row:1}
- #bar[data-s=s-work] .c3,#bar[data-s=s-work] .c4,#bar[data-s=s-work] .c5{grid-row:2;margin-top:var(--u)}
- #bar[data-s=s-work] .c3{grid-column:1}
- body[data-s=s-work] #bar{top:0;padding-top:var(--u);height:calc(var(--u) * 7)}
- body[data-s=s-work] #bar.dots{--bg:var(--dk);--dot:rgba(241,240,236,.12);width:100%;margin-left:0;padding-left:var(--m);grid-template-columns:repeat(5,var(--cw))}
+ #kdots{height:var(--u)}
+ /* the archive scrolls under the navigation on phones, so the bar gets the archive's own dotted ground */
+ body[data-s=s-work] #bar.dots{--bg:var(--dk);--dot:rgba(241,240,236,.12);top:0;padding-top:var(--u);height:calc(var(--u) * 3);width:100%;margin-left:0;padding-left:var(--m);grid-template-columns:repeat(5,var(--cw))}
+ #meta{position:static;margin-left:var(--m);width:var(--cwid);padding-top:calc(var(--u) * 4);row-gap:var(--u)}
+ #meta .m2{grid-column:1/-1}
+ #meta .m3{grid-column:1;grid-row:2}#meta .m4{grid-column:2/span 2;grid-row:2}#meta .m5{grid-column:4/span 2;grid-row:2}
+ #meta .nav{flex-direction:column;gap:0}
  .w-head h2,.w-head p{grid-column:1/-1}
  #s-work{overflow:auto}
  .hab,#index,.hf,.hr{position:static;margin-left:var(--m);width:var(--cwid)}
- .hab{padding-top:calc(var(--u) * 9);grid-template-columns:1fr}
+ .hab{padding-top:calc(var(--u) * 4);grid-template-columns:1fr}
  #index{margin-top:calc(var(--u) * 4)}
  .hf{margin-top:calc(var(--u) * 4);margin-bottom:calc(var(--u) * 4)}
  #index button{grid-template-columns:1fr auto}
@@ -201,13 +204,16 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
 <body data-s="s-map">
 <div id="grain"></div>
 
-<header id="bar" class="g5 dots" data-s="s-map" aria-label="Site information">
-  <div class="c c1"></div><div class="c c2"></div><div class="c c3"></div><div class="c c4"></div><div class="c c5"></div>
-</header>
+<nav id="bar" class="g5 dots" aria-label="Main">
+  <button class="b1 on" data-go="intro">jaygerspencer</button>
+  <button class="b3" data-go="work">works</button>
+  <span class="b4 off" aria-disabled="true">experience</span>
+  <span class="b5 off" aria-disabled="true">contact</span>
+</nav>
 
 <section id="s-map" class="stage dots on" aria-labelledby="q">
   <div class="frame">
-    <div id="field">
+    <div id="field" tabindex="0" aria-label="The map. Click once to place your guess.">
       <div id="plot">
         <div class="tk h"></div><div class="tk v"></div>
         <div class="ax h"></div><div class="ax v"></div>
@@ -221,8 +227,7 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
       <div id="cur"><i></i><p id="cmt" aria-live="polite"></p></div>
     </div>
     <div class="g5 band bot">
-      <p class="hint s2">Where do I sit? Click your guess on the map.</p>
-      <button id="cta" class="c5 end">OK, let's find out <span>→</span></button>
+      <p class="hint s2">Where do I sit? Click once to place your guess.</p>
     </div>
   </div>
   <p class="sr">A map with two axes. Horizontal: Đen Vâu, safe and familiar, to Tyler, The Creator, experimental. Vertical: Kendrick Lamar, rational and intentional, to Travis Scott, instinctive. Click where you think I sit.</p>
@@ -230,7 +235,7 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
 
 <section id="s-intro" class="stage dots" aria-label="A little introduction">
   <div class="frame">
-    <div id="kt" aria-live="polite"><div id="kh"></div></div>
+    <div id="kt" aria-live="polite"><span class="kr"><span class="kh"></span></span><span id="k2"><i>-time </i></span><span class="kr"><span class="kh"></span></span></div>
     <div class="g5 band bot">
       <div id="kdots"></div>
       <p class="c3 cap" style="justify-self:center">A little introduction</p>
@@ -259,6 +264,7 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
 
 <section id="s-work" class="stage dots" aria-label="Project archive">
   <div class="frame">
+    <div id="meta" class="g5" aria-label="Project information"><div class="c m2"></div><div class="c m3"></div><div class="c m4"></div><div class="c m5"></div></div>
     <div class="hab">
       <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus, posuere velit aliquet.</p>
       <p>New Project &amp; Business Inquiries<br><span class="dim">email@example.com, Instagram, Behance, LinkedIn</span></p>
@@ -301,10 +307,10 @@ function grid(){
 grid();
 const snap = n => Math.round(n / G.u) * G.u;
 
-/* ---------- top information bar ---------- */
-const bar = $('#bar'), cells = [...bar.children];
-function setBar(html, s){
-  bar.dataset.s = s; document.body.dataset.s = s;
+/* ---------- global navigation + the archive's project information row ---------- */
+const bar = $('#bar'), metaCells = [...$('#meta').children];
+const navIntro = bar.querySelector('[data-go=intro]'), navWork = bar.querySelector('[data-go=work]');
+function setCells(cells, html){
   html.forEach((h, i) => {
     const c = cells[i]; h = h || '';
     if (c.dataset.h === h) return;
@@ -316,15 +322,13 @@ function setBar(html, s){
     if (h) n.animate([{transform:'translateY(100%)', opacity:0}, {transform:'translateY(0)', opacity:1}], {duration: M ? 1 : 700, delay: M ? 0 : i * 60, easing:E, fill:'backwards'});
   });
 }
-const NAME = 'jaygerspencer';
-const barIntro = () => setBar([NAME, '<button data-act="about">About Me</button>'], 's-intro');
 function show(id){
   document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id)); stage = id;
-  if (id === 's-map') setBar([NAME, '', '', '', ''], id);
-  else if (id === 's-work') barWork();
-  else { barIntro(); bar.dataset.s = id; document.body.dataset.s = id; }
+  document.body.dataset.s = id;
+  navIntro.classList.toggle('on', id !== 's-work'); navWork.classList.toggle('on', id === 's-work');
+  navIntro.toggleAttribute('aria-current', id !== 's-work'); navWork.toggleAttribute('aria-current', id === 's-work');
+  if (id === 's-work') barWork();
 }
-setBar([NAME, '', '', '', ''], 's-map');
 
 /* ---------- 1 · personality map: guess where I sit ---------- */
 const plot = $('#plot'), cur = $('#cur'), cmt = $('#cmt'), me = $('#me'), field = $('#field');
@@ -377,7 +381,7 @@ function mapLoop(){
   mraf = requestAnimationFrame(mapLoop);
 }
 function onMap(e){
-  if (stage !== 's-map' || busy) return;
+  if (stage !== 's-map' || busy || found) return;   /* after the guess the dot and its comment stay where the guess was made */
   tx = e.clientX; ty = e.clientY;
   if (!inField){ inField = true; cx = tx; cy = ty; }
   cur.classList.toggle('flip', tx > innerWidth - G.cu * G.u * 1.6);
@@ -389,19 +393,27 @@ function onMap(e){
 field.addEventListener('pointermove', onMap);
 field.addEventListener('pointerdown', onMap);
 field.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch' && !found){ cur.classList.remove('on'); inField = false; } });
-field.addEventListener('click', e => {
+/* one click is the whole game: pin the guess, answer it, show where I really sit, then move on */
+function guess(x, y){
   if (stage !== 's-map' || busy || found) return;
-  const x = e.clientX, y = e.clientY;
+  found = true;
   const m = me.getBoundingClientRect();
   const d = Math.hypot(x - m.left, y - m.top);
   const u = Math.min(pr.width, pr.height);
   const pin = document.createElement('i'); pin.className = 'pin'; pin.style.transform = `translate(${x}px,${y}px)`;
   field.appendChild(pin);
-  pin.animate([{opacity:0, scale:.4}, {opacity:1, scale:1, offset:.08}, {opacity:1, offset:.6}, {opacity:0, scale:1}], {duration:2600, easing:'ease-out'}).finished.then(() => pin.remove());
-  lockUntil = performance.now() + 1700; lockX = x; lockY = y;
-  if (d < Math.max(30, u * .07)){ say('YO HELLO?!', 'fb'); return reveal(1500); }
+  pin.animate([{opacity:0, scale:.4}, {opacity:1, scale:1}], {duration: M ? 1 : 450, easing:'ease-out'});
+  tx = cx = x; ty = cy = y; inField = true;
+  cur.classList.toggle('flip', x > innerWidth - G.cu * G.u * 1.6);
+  cur.classList.add('on'); cur.style.transform = `translate(${x}px,${y}px)`;
   shown = '';
-  say(d < u * .3 ? 'close enough, nice try.' : 'hmm... really?', 'fb');
+  say(d < Math.max(30, u * .07) ? 'YO HELLO?!' : d < u * .3 ? 'close enough, nice try.' : 'hmm... really?', 'fb');
+  reveal(2800);
+}
+field.addEventListener('click', e => guess(e.clientX, e.clientY));
+field.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  e.preventDefault(); guess(pr.left + pr.width / 2, pr.top + pr.height / 2);
 });
 
 /* curtain: four panels move as one, covering to black, then reveal left to right */
@@ -416,56 +428,76 @@ async function curtain(mid){
   box.style.pointerEvents = '';
 }
 async function reveal(hold){
-  if (found) return;
-  found = true;
+  await wait(M ? 0 : 350);
   me.classList.add('show');
   await wait(hold);
+  if (stage !== 's-map' || busy) return;   /* the navigation may already have taken the visitor elsewhere */
   busy = true;
-  cur.classList.remove('on');
-  await curtain(() => { show('s-intro'); });
+  /* the reel starts while the curtain is still drawing back, so the two read as one movement */
+  await curtain(() => { cur.classList.remove('on'); show('s-intro'); runIntro(); });
   busy = false;
-  runIntro();
 }
-$('#cta').addEventListener('click', () => { if (!busy) reveal(1300); });
 
-/* ---------- 2.2 · kinetic type (voku-style rolling reel) ---------- */
-const PH = ['part-time designer','full-time risktaker','full-time strategy-thinker','full-time chance taker','full-time beauty-enjoyer','full-time tools tryer','full-time anime-lover'];
-const kt = $('#kt'), kh = $('#kh'), kd = $('#kdots');
-let kw = 0, kwT = 0, ky = 0, kyT = 0, lh = 0, kraf = 0, skipI = false, wake = null;
-function kAdd(t){
-  const s = document.createElement('span'); s.textContent = t || ' ';
-  kh.appendChild(s);
-  lh = s.offsetHeight;
-  kwT = t ? s.offsetWidth : 0;
-  kyT = -lh * (kh.children.length - 1);
+/* ---------- 2.2 · kinetic type (voku-style rolling reels) ----------
+   The line is three pieces from one fixed left edge: a reel for "part/full" (fixed width), a static "-time ",
+   and a reel for the last word. Only the piece that changes rolls; nothing left of it ever moves. */
+const SEQ = [['part','designer'],['full','designer'],['full','risktaker'],['full','strategy-thinker'],['full','chance taker'],['full','beauty-enjoyer'],['full','tools tryer'],['full','anime-lover']];
+const HOLD = [2600, 1500, 1300, 620, 620, 620, 620, 1700];
+const kt = $('#kt'), k2 = $('#k2 i'), kd = $('#kdots');
+const R = [...kt.querySelectorAll('.kr')].map(el => ({el, h:el.firstElementChild, w:0, wT:0, y:0, yT:0, lh:0}));
+let kraf = 0, skipI = false, wake = null, kfw = 0;
+function kMeasure(){
+  const probe = t => { const s = document.createElement('span'); s.textContent = t; s.style.cssText = 'position:absolute;visibility:hidden;white-space:pre'; kt.appendChild(s); const w = s.getBoundingClientRect().width; s.remove(); return w; };
+  kfw = Math.max(probe('part'), probe('full'));
+  const longest = kfw + probe(k2.textContent) + Math.max(...SEQ.map(s => probe(s[1])));
+  /* one left anchor for every phrase: a dot, chosen so the longest phrase sits centred */
+  root.style.setProperty('--kx', Math.max(G.mU * G.u, snap(G.cx - longest / 2)) + 'px');
+  R[0].el.style.width = kfw + 'px';
+}
+function kAdd(r, t){
+  const s = document.createElement('span'); s.textContent = t || ' ';
+  r.h.appendChild(s);
+  r.lh = s.offsetHeight;
+  /* "full" is narrower than "part": track it out to the same width, so "-time" keeps its place without a gap */
+  if (r === R[0] && t){ const d = kfw - s.getBoundingClientRect().width; if (d > .5) s.style.letterSpacing = d / t.length + 'px'; }
+  r.wT = t ? s.offsetWidth : 0;
+  r.yT = -r.lh * (r.h.children.length - 1);
 }
 function kLoop(){
   if (stage !== 's-intro'){ kraf = 0; return; }
-  kw += (kwT - kw) * (M ? 1 : .1);
-  ky += (kyT - ky) * (M ? 1 : .2);
-  kt.style.width = kw + 'px';
-  kh.style.transform = `translate3d(0,${ky}px,0)`;
-  [...kh.children].forEach((s, i) => {
-    const rel = Math.max(-1.2, Math.min(1.2, (i * lh + ky) / (lh || 1)));
-    s.style.transform = Math.abs(rel) < .002 ? '' : `rotateX(${-rel * 75}deg)`;
-    s.style.opacity = 1 - Math.min(1, Math.abs(rel)) * .7;
-  });
+  for (const r of R){
+    if (r !== R[0]){ r.w += (r.wT - r.w) * (M ? 1 : .1); r.el.style.width = r.w + 'px'; }
+    r.y += (r.yT - r.y) * (M ? 1 : .2);
+    r.h.style.transform = `translate3d(0,${r.y}px,0)`;
+    [...r.h.children].forEach((s, i) => {
+      const rel = Math.max(-1.2, Math.min(1.2, (i * r.lh + r.y) / (r.lh || 1)));
+      s.style.transform = Math.abs(rel) < .002 ? '' : `rotateX(${-rel * 75}deg)`;
+      s.style.opacity = 1 - Math.min(1, Math.abs(rel)) * .7;
+    });
+  }
   kraf = requestAnimationFrame(kLoop);
 }
 const nap = ms => new Promise(r => { wake = r; setTimeout(r, M ? 400 : ms); });
-const dots = n => { kd.innerHTML = PH.map((_, i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join(''); };
+const dots = n => { kd.innerHTML = SEQ.map((_, i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join(''); };
 async function runIntro(){
-  kh.innerHTML = ''; kw = kwT = ky = kyT = 0; kAdd(''); dots(-1);
+  kMeasure();
+  R.forEach(r => { r.h.innerHTML = ''; r.y = r.yT = 0; if (r !== R[0]){ r.w = r.wT = 0; r.el.style.width = '0px'; } kAdd(r, ''); });
+  k2.getAnimations().forEach(a => a.cancel());
+  dots(-1);
   if (!kraf) kraf = requestAnimationFrame(kLoop);
   await nap(350);
-  kAdd(PH[0]); dots(0);
-  await nap(3000);
-  for (let i = 1; i < PH.length && !skipI; i++){
-    kAdd(PH[i]); dots(i);
-    await nap(i === 1 ? 1300 : i === PH.length - 1 ? 1700 : 620);
+  let prev = ['', ''];
+  for (let i = 0; i < SEQ.length && (i === 0 || !skipI); i++){
+    const [a, b] = SEQ[i];
+    if (a !== prev[0]) kAdd(R[0], a);
+    if (i === 0) anim(k2, [{transform:'translateY(105%)'}, {transform:'translateY(0)'}], {duration:700, delay:60});
+    if (b !== prev[1]) kAdd(R[1], b);
+    prev = SEQ[i]; dots(i);
+    await nap(HOLD[i]);
   }
-  kAdd('');
-  await wait(800);
+  kAdd(R[0], ''); kAdd(R[1], '');
+  anim(k2, [{transform:'translateY(0)'}, {transform:'translateY(-105%)'}], {duration:600});
+  await wait(900);
   if (stage !== 's-intro' || busy) return;
   show('s-words'); startWords();
 }
@@ -652,6 +684,7 @@ async function portal(){
   wk.getAnimations().forEach(a => a.cancel()); wk.style.clipPath = '';
   sq.getAnimations().forEach(a => a.cancel());
   show('s-work'); busy = false;
+  cur2.getAnimations().forEach(a => a.cancel());   /* the section left behind is reset, so the navigation can return to it */
   try { history.replaceState(null, '', '#work'); } catch (_) {}
   revealWork();
   if (afterPortal){ afterPortal(); afterPortal = null; }
@@ -678,13 +711,12 @@ idx.innerHTML = P.map((p, i) => `<li><button data-i="${i}"><span><span class="n"
 idx.addEventListener('click', e => { const b = e.target.closest('button'); if (b) select(+b.dataset.i); });
 function barWork(){
   const p = P[ci < 0 ? 0 : ci], info = view === 'info';
-  setBar([
-    `<button data-act="home">${NAME}</button>`,
+  setCells(metaCells, [
     `<button data-act="info" class="${info ? 'on' : ''}">Information</button>`,
     info ? '' : `<b>${p.n}</b><span class="nav"><button data-act="prev">← Prev</button><button data-act="next">Next →</button></span>`,
     info ? '' : `<span>${p.t}<br>${p.c}</span>`,
     info ? '' : `<span>Role placeholder<br>${p.y}<br><button data-act="det">Details ↓</button></span>`
-  ], 's-work');
+  ]);
 }
 const projectHTML = i => {
   const p = P[i], nx = P[(i + 1) % P.length];
@@ -732,12 +764,32 @@ pane.addEventListener('click', e => {
   if (b.dataset.go) select(ci + +b.dataset.go);
   else if ('top' in b.dataset) toTop();
 });
+/* navigation: jaygerspencer → the connect-the-words introduction, works → the archive */
+async function goIntro(){
+  if (stage === 's-words') return;
+  if (stage === 's-intro'){ if (!skipI){ skipI = true; wake && wake(); } return; }   /* the reel hands over to the words by itself */
+  busy = true; found = true;
+  await curtain(() => {
+    cur.classList.remove('on');
+    if (stage === 's-work'){ try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {} }
+    done = links.length === PAIRS.length; ampT = done ? 0 : 1;
+    show('s-words'); startWords();
+  });
+  busy = false;
+}
+function goWork(){
+  if (stage === 's-work'){ if (view === 'info') select(ci); toTop(); return; }
+  found = true; done = true; unsel(); portal();
+}
 bar.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || busy) return;
+  if (b.dataset.go === 'intro') goIntro();
+  else if (b.dataset.go === 'work') goWork();
+});
+$('#meta').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || busy) return;
   const a = b.dataset.act;
-  if (a === 'about'){ afterPortal = openInfo; done = true; unsel(); portal(); }
-  else if (a === 'info') view === 'info' ? select(ci) : openInfo();
-  else if (a === 'home') select(0);
+  if (a === 'info') view === 'info' ? select(ci) : openInfo();
   else if (a === 'prev') select(ci - 1);
   else if (a === 'next') select(ci + 1);
   else if (a === 'det') toDetails();
