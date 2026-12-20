@@ -20,7 +20,7 @@
   --c1:var(--m);--c2:calc(var(--m) + var(--cw) + var(--g));--c3:calc(var(--m) + 2 * (var(--cw) + var(--g)));
   --display:'Bugrino',serif;--text:'PP Neue Montreal',sans-serif;
   --fs:12px;--fs-l:13px;--fs-d:calc(var(--u) * 1.65);--fs-w:calc(var(--u) * 1.15);
-  --fs-k:min(calc(var(--u) * 2.1),calc(var(--cwid) / 15));
+  --fs-k:min(calc(var(--u) * 2.6),calc(var(--cwid) / 13.5));
   --blue:#4169E1;--ink:#0b0b0b;--paper:#fafaf7;--dk:#0a0a0a;--lt:241,240,236;
   --e:cubic-bezier(.77,0,.18,1)
 }
@@ -49,6 +49,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #bar>*{pointer-events:auto;justify-self:start;white-space:nowrap;opacity:.45;transition:opacity .2s}
 #bar button:hover,#bar .on{opacity:1}
 #bar .off{opacity:.2;cursor:default}
+#bar>.b3,#bar>.b4,#bar>.b5{transition:opacity .6s,visibility .6s}
+/* the map is the first question: only the name shows until the visitor has answered */
+body[data-s=s-map] #bar>.b3,body[data-s=s-map] #bar>.b4,body[data-s=s-map] #bar>.b5{opacity:0;visibility:hidden}
 #bar .b1{grid-column:1/span 2}#bar .b3{grid-column:3}#bar .b4{grid-column:4}#bar .b5{grid-column:5}
 body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
 
@@ -94,38 +97,15 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
 #curtain i{position:absolute;top:0;bottom:0;width:25.3%;background:var(--ink);clip-path:inset(0 100% 0 0)}
 
 /* 2.2 · kinetic type: left-anchored on a dot; "part/full" and the last word are separate reels, "-time" never moves */
-#kt{position:absolute;left:var(--kx,var(--c2));top:calc(var(--cy) - var(--u) * 2);display:flex;height:calc(var(--u) * 3);font:400 var(--fs-k)/calc(var(--u) * 3) var(--display);white-space:pre}
+#kt{position:absolute;left:var(--m);top:calc(var(--cy) - var(--u) * 2);display:flex;height:calc(var(--u) * 3);font:400 var(--fs-k)/calc(var(--u) * 3) var(--display);white-space:pre}
 .kr,#k2{display:block;height:calc(var(--u) * 3);overflow:hidden}
 .kr{width:0;perspective:300px}
 .kh{display:block;will-change:transform}
 .kh span{display:block;width:max-content;height:calc(var(--u) * 3);backface-visibility:hidden}
 #k2 i{display:block;font-style:normal;transform:translateY(105%)}
-#kdots{display:flex;gap:var(--u);align-items:center;height:calc(var(--u) * 2)}
-#kdots i{width:7px;height:7px;border-radius:50%;border:1px solid var(--ink);transition:background .3s}
-#kdots i.on{background:var(--ink)}
 
 /* 2.3 · connect the words */
-#lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-#lines line{stroke:var(--ink);stroke-width:1}
-#lines circle{fill:var(--ink)}
-#lines .tmp{stroke-dasharray:3 5;opacity:.55}
-.kw{position:absolute;left:0;top:0;font-family:var(--text);text-transform:uppercase;letter-spacing:-.01em;line-height:1;white-space:nowrap;padding:calc(var(--u) / 4) calc(var(--u) / 3);will-change:transform;touch-action:none;user-select:none;-webkit-user-select:none;opacity:0;transition:background .25s,color .25s}
-.kw:hover{background:rgba(11,11,11,.06)}
-.kw.sel{background:var(--ink);color:var(--paper)}
-.kw.on{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em}
-.kw.no{animation:no .45s}
-@keyframes no{25%{translate:-6px 0}50%{translate:6px 0}75%{translate:-3px 0}}
-.note{position:absolute;left:0;top:0;width:max-content;max-width:var(--cw);font-size:var(--fs);line-height:var(--u);pointer-events:none;opacity:0;transition:opacity .6s}
-.note b{display:block;font-weight:600}
-.note.on{opacity:1}.note.old{opacity:.42}.note.gone{opacity:0}
-.w-head{position:absolute;top:calc(var(--u) * 5);pointer-events:none;z-index:2;row-gap:var(--u)}
-.w-head h2{grid-column:1/span 2;font:400 var(--fs-d)/calc(var(--u) * 2) var(--display);text-transform:uppercase;letter-spacing:-.01em}
-.w-head p{grid-column:1/span 2}
-#prog{display:flex;gap:var(--u);align-items:center}
-#prog i{width:7px;height:7px;border-radius:50%;border:1px solid var(--ink)}
-#prog i.on{background:var(--ink)}
-#toast{text-align:center;opacity:0;transition:opacity .4s;pointer-events:none;font-size:var(--fs-l);white-space:nowrap;justify-self:center}
-#toast.on{opacity:1}
+.kw{position:absolute;left:0;top:0;pointer-events:none;font-family:var(--text);text-transform:uppercase;letter-spacing:-.01em;line-height:1;white-space:nowrap;padding:calc(var(--u) / 4) calc(var(--u) / 3);will-change:transform;touch-action:none;user-select:none;-webkit-user-select:none;opacity:0;transition:background .25s,color .25s}
 #skip{opacity:.55;text-decoration:underline;text-underline-offset:3px}
 #skip:hover{opacity:1}
 #sq{position:fixed;left:0;top:0;width:100px;height:100px;margin:-50px 0 0 -50px;border:1px solid var(--ink);z-index:60;pointer-events:none;opacity:0}
@@ -177,14 +157,12 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
  /* bottom bands stack into single-unit rows on phones; the last row still ends two units above the frame */
  .bot{top:auto;bottom:calc(100% - var(--H) + var(--u) * 2);height:auto;line-height:var(--u);grid-auto-rows:var(--u);row-gap:var(--u)}
  .bot>*{grid-column:1/-1!important}
- #kdots{height:var(--u)}
  /* the archive scrolls under the navigation on phones, so the bar gets the archive's own dotted ground */
  body[data-s=s-work] #bar.dots{--bg:var(--dk);--dot:rgba(241,240,236,.12);top:0;padding-top:var(--u);height:calc(var(--u) * 3);width:100%;margin-left:0;padding-left:var(--m);grid-template-columns:repeat(5,var(--cw))}
  #meta{position:static;margin-left:var(--m);width:var(--cwid);padding-top:calc(var(--u) * 4);row-gap:var(--u)}
  #meta .m2{grid-column:1/-1}
  #meta .m3{grid-column:1;grid-row:2}#meta .m4{grid-column:2/span 2;grid-row:2}#meta .m5{grid-column:4/span 2;grid-row:2}
  #meta .nav{flex-direction:column;gap:0}
- .w-head h2,.w-head p{grid-column:1/-1}
  #s-work{overflow:auto}
  .hab,#index,.hf,.hr{position:static;margin-left:var(--m);width:var(--cwid)}
  .hab{padding-top:calc(var(--u) * 4);grid-template-columns:1fr}
@@ -237,26 +215,16 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
   <div class="frame">
     <div id="kt" aria-live="polite"><span class="kr"><span class="kh"></span></span><span id="k2"><i>-time </i></span><span class="kr"><span class="kh"></span></span></div>
     <div class="g5 band bot">
-      <div id="kdots"></div>
       <p class="c3 cap" style="justify-self:center">A little introduction</p>
       <p class="c5 end cap dimk" style="opacity:.5">Click to skip</p>
     </div>
   </div>
 </section>
 
-<section id="s-words" class="stage dots" aria-label="Connect the dots of my personality">
-  <svg id="lines" aria-hidden="true"><g id="lg"></g><line id="tmp" class="tmp" style="display:none"/></svg>
+<section id="s-words" class="stage dots" aria-label="Interests">
   <div id="words"></div>
-  <div id="notes"></div>
   <div class="frame" style="pointer-events:none">
-    <div class="g5 w-head">
-      <p class="cap" style="grid-column:1/span 2">Connect the dots</p>
-      <h2>Some of these belong together</h2>
-      <p>Pick a word, then the word it belongs with — or drag from one to the other.</p>
-      <p id="prog"></p>
-    </div>
     <div class="g5 band bot" style="pointer-events:none">
-      <p id="toast" class="c3" role="status"></p>
       <button id="skip" class="c5 end" style="pointer-events:auto">Skip to the work →</button>
     </div>
   </div>
@@ -443,15 +411,12 @@ async function reveal(hold){
    and a reel for the last word. Only the piece that changes rolls; nothing left of it ever moves. */
 const SEQ = [['part','designer'],['full','designer'],['full','risktaker'],['full','strategy-thinker'],['full','chance taker'],['full','beauty-enjoyer'],['full','tools tryer'],['full','anime-lover']];
 const HOLD = [2600, 1500, 1300, 620, 620, 620, 620, 1700];
-const kt = $('#kt'), k2 = $('#k2 i'), kd = $('#kdots');
+const kt = $('#kt'), k2 = $('#k2 i');
 const R = [...kt.querySelectorAll('.kr')].map(el => ({el, h:el.firstElementChild, w:0, wT:0, y:0, yT:0, lh:0}));
 let kraf = 0, skipI = false, wake = null, kfw = 0;
 function kMeasure(){
   const probe = t => { const s = document.createElement('span'); s.textContent = t; s.style.cssText = 'position:absolute;visibility:hidden;white-space:pre'; kt.appendChild(s); const w = s.getBoundingClientRect().width; s.remove(); return w; };
   kfw = Math.max(probe('part'), probe('full'));
-  const longest = kfw + probe(k2.textContent) + Math.max(...SEQ.map(s => probe(s[1])));
-  /* one left anchor for every phrase: a dot, chosen so the longest phrase sits centred */
-  root.style.setProperty('--kx', Math.max(G.mU * G.u, snap(G.cx - longest / 2)) + 'px');
   R[0].el.style.width = kfw + 'px';
 }
 function kAdd(r, t){
@@ -478,12 +443,11 @@ function kLoop(){
   kraf = requestAnimationFrame(kLoop);
 }
 const nap = ms => new Promise(r => { wake = r; setTimeout(r, M ? 400 : ms); });
-const dots = n => { kd.innerHTML = SEQ.map((_, i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join(''); };
 async function runIntro(){
   kMeasure();
   R.forEach(r => { r.h.innerHTML = ''; r.y = r.yT = 0; if (r !== R[0]){ r.w = r.wT = 0; r.el.style.width = '0px'; } kAdd(r, ''); });
   k2.getAnimations().forEach(a => a.cancel());
-  dots(-1);
+
   if (!kraf) kraf = requestAnimationFrame(kLoop);
   await nap(350);
   let prev = ['', ''];
@@ -492,7 +456,7 @@ async function runIntro(){
     if (a !== prev[0]) kAdd(R[0], a);
     if (i === 0) anim(k2, [{transform:'translateY(105%)'}, {transform:'translateY(0)'}], {duration:700, delay:60});
     if (b !== prev[1]) kAdd(R[1], b);
-    prev = SEQ[i]; dots(i);
+    prev = SEQ[i];
     await nap(HOLD[i]);
   }
   kAdd(R[0], ''); kAdd(R[1], '');
@@ -503,7 +467,8 @@ async function runIntro(){
 }
 $('#s-intro').addEventListener('click', () => { if (!skipI){ skipI = true; wake && wake(); } });
 
-/* ---------- 2.3 · connect the words (rest positions are dots: x as a fraction of the five columns, y as a fraction of the rows) ---------- */
+/* ---------- 2.3 · floating words (rest positions are dots: x as a fraction of the five columns, y as a fraction of the rows)
+   The connecting game was taken out; this section is kept as a calm holding space until its new content arrives. */
 const W = [
   ['MUSIC',.12,.42,1.5,600,'y',14,.55],
   ['ART',.46,.3,2,600,'x',18,.35],
@@ -517,30 +482,14 @@ const W = [
   ['EXPERIMENT',.9,.78,.85,400,'x',15,.62],
   ['BEAUTY',.64,.86,1.6,400,'y',10,.42],
   ['TECHNOLOGY',.24,.86,.9,600,'x',14,.52]
-].map(([t,bx,by,s,wt,ax,amp,sp], i) => ({t,bx,by,s,wt,ax,amp,sp,ph:i * 1.7,rx:0,ry:0,x:0,y:0,hw:0,hh:0,el:null}));
-const PAIRS = [
-  ['MUSIC','ART','I love to listen to music while designing. Who doesn’t?'],
-  ['DESIGN','STRATEGY','Lorem ipsum dolor sit amet, consectetur adipiscing elit.'],
-  ['CULTURE','STORYTELLING','Sed do eiusmod tempor incididunt ut labore et dolore.'],
-  ['ANIME','ART','Ut enim ad minim veniam, quis nostrud exercitation.'],
-  ['PHOTOGRAPHY','BEAUTY','Duis aute irure dolor in reprehenderit in voluptate.'],
-  ['TECHNOLOGY','EXPERIMENT','Excepteur sint occaecat cupidatat non proident.'],
-  ['PHILOSOPHY','DESIGN','Nemo enim ipsam voluptatem quia voluptas sit aspernatur.']
-];
-const pk = (a, b) => [a, b].sort().join('+');
-const PMAP = new Map(PAIRS.map(p => [pk(p[0], p[1]), p]));
-const byT = Object.fromEntries(W.map(w => [w.t, w]));
-const wordsEl = $('#words'), lg = $('#lg'), tmp = $('#tmp'), notes = $('#notes'), toastEl = $('#toast'), prog = $('#prog');
-const NS = 'http://www.w3.org/2000/svg';
-const links = [];
-let sel = null, drag = false, moved = false, px = 0, py = 0, dx0 = 0, dy0 = 0, ampK = 1, ampT = 1, raf = 0, fails = 0, done = false, tt;
-
+].map(([t,bx,by,s,wt,ax,amp,sp], i) => ({t,bx,by,s,wt,ax,amp,sp,ph:i * 1.7,rx:0,ry:0,hw:0,hh:0,el:null}));
+const wordsEl = $('#words');
+let raf = 0;
 W.forEach(w => {
-  const b = document.createElement('button');
+  const b = document.createElement('span');
   b.className = 'kw'; b.textContent = w.t;
   b.style.fontSize = `calc(${w.s} * var(--fs-w))`;
   b.style.fontWeight = w.wt;
-  b.dataset.t = w.t; b.setAttribute('aria-pressed', 'false');
   w.el = b; wordsEl.appendChild(b);
 });
 function placeWords(){
@@ -551,125 +500,31 @@ function placeWords(){
     w.ry = snap(w.by * G.rows * G.u);
   });
 }
-const drawProg = () => { prog.innerHTML = PAIRS.map((_, i) => `<i class="${i < links.length ? 'on' : ''}"></i>`).join('') + `<span>${links.length} / ${PAIRS.length}</span>`; };
-function edge(a, ex, ey){
-  const dx = ex - a.x, dy = ey - a.y;
-  const s = Math.min((a.hw + 4) / (Math.abs(dx) || 1e-6), (a.hh + 4) / (Math.abs(dy) || 1e-6), 1);
-  return [a.x + dx * s, a.y + dy * s];
-}
 function frame(t){
   if (stage !== 's-words'){ raf = 0; return; }
-  ampK += (ampT - ampK) * .04;
-  const vw = innerWidth, k = M ? 0 : ampK, ts = t / 1000, u = G.u;
+  const k = M ? 0 : 1, ts = t / 1000;
   for (const w of W){
     const ox = w.ax !== 'y' ? Math.sin(ts * w.sp + w.ph) * w.amp * k : 0;
     const oy = w.ax !== 'x' ? Math.cos(ts * w.sp * .8 + w.ph) * w.amp * k : 0;
-    w.x = w.rx + ox; w.y = w.ry + oy;
-    w.el.style.transform = `translate(${w.x - w.hw}px,${w.y - w.hh}px)`;
-  }
-  for (const l of links){
-    const [x1, y1] = edge(l.a, l.b.x, l.b.y), [x2, y2] = edge(l.b, l.a.x, l.a.y);
-    l.ln.setAttribute('x1', x1); l.ln.setAttribute('y1', y1); l.ln.setAttribute('x2', x2); l.ln.setAttribute('y2', y2);
-    l.c1.setAttribute('cx', x1); l.c1.setAttribute('cy', y1); l.c2.setAttribute('cx', x2); l.c2.setAttribute('cy', y2);
-    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-    l.note.style.transform = `translate(${Math.min(mx + u, vw - G.cu * u - u)}px,${my + u}px)`;
-  }
-  if (sel){
-    const [x1, y1] = edge(sel, px, py);
-    tmp.setAttribute('x1', x1); tmp.setAttribute('y1', y1); tmp.setAttribute('x2', px); tmp.setAttribute('y2', py);
+    w.el.style.transform = `translate(${w.rx + ox - w.hw}px,${w.ry + oy - w.hh}px)`;
   }
   raf = requestAnimationFrame(frame);
 }
 function startWords(){
-  placeWords(); drawProg();
+  placeWords();
   if (!raf) raf = requestAnimationFrame(frame);
   W.forEach((w, i) => anim(w.el, [{opacity:0}, {opacity:1}], {duration:900, delay:200 + i * 70, easing:'ease-out'}));
 }
-const toast = t => { toastEl.textContent = t; toastEl.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('on'), 2800); };
-function pick(w){
-  if (done) return;
-  if (sel && sel !== w){ tryLink(sel, w); return unsel(); }
-  if (sel === w) return unsel();
-  sel = w; w.el.classList.add('sel'); tmp.style.display = '';
-}
-function unsel(){ if (sel) sel.el.classList.remove('sel'); sel = null; drag = false; tmp.style.display = 'none'; }
-function tryLink(a, b){
-  const key2 = pk(a.t, b.t);
-  if (links.some(l => l.key === key2)) return toast('Already connected. Those two are inseparable.');
-  const p = PMAP.get(key2);
-  if (!p){
-    fails++;
-    [a, b].forEach(w => { w.el.classList.remove('no'); void w.el.offsetWidth; w.el.classList.add('no'); });
-    const open = PAIRS.filter(q => !links.some(l => l.key === pk(q[0], q[1])));
-    const h = open.find(q => q.includes(a.t)) || open.find(q => q.includes(b.t)) || open[0];
-    const other = h[0] === a.t || h[0] === b.t ? h[1] : h[0], own = other === h[1] ? h[0] : h[1];
-    return toast(fails > 1 ? `Not those two. Hint: ${own} gets along with ${other}.` : 'Hmm, not those two. Not yet, anyway.');
-  }
-  const ln = document.createElementNS(NS, 'line'), c1 = document.createElementNS(NS, 'circle'), c2 = document.createElementNS(NS, 'circle');
-  ln.setAttribute('pathLength', '1'); ln.style.strokeDasharray = '1'; ln.style.strokeDashoffset = '1';
-  [c1, c2].forEach(c => { c.setAttribute('r', '2.6'); c.style.opacity = 0; });
-  lg.append(ln, c1, c2);
-  const note = document.createElement('p'); note.className = 'note';
-  note.innerHTML = `<b></b><span></span>`; note.firstChild.textContent = `${p[0]} × ${p[1]}`; note.lastChild.textContent = p[2];
-  notes.querySelectorAll('.note').forEach(n => n.classList.add('old'));
-  notes.appendChild(note);
-  links.push({key:key2, a:byT[p[0]], b:byT[p[1]], ln, c1, c2, note});
-  [a, b].forEach(w => { w.el.classList.add('on'); w.el.setAttribute('aria-pressed', 'true'); });
-  anim(ln, [{strokeDashoffset:1}, {strokeDashoffset:0}], {duration:900});
-  anim(c1, [{opacity:0}, {opacity:1}], {duration:300}); anim(c2, [{opacity:0}, {opacity:1}], {duration:300, delay:800});
-  setTimeout(() => note.classList.add('on'), M ? 0 : 650);
-  fails = 0; drawProg();
-  if (links.length === PAIRS.length) finale();
-}
-const wordAt = (x, y) => { const el = document.elementFromPoint(x, y); const b = el && el.closest('.kw'); return b ? byT[b.dataset.t] : null; };
-const sw = $('#s-words');
-sw.addEventListener('pointerdown', e => {
-  const b = e.target.closest('.kw');
-  px = e.clientX; py = e.clientY;
-  if (!b){ if (!e.target.closest('button')) unsel(); return; }
-  e.preventDefault();
-  const w = byT[b.dataset.t];
-  if (sel && sel !== w){ pick(w); return; }
-  if (sel === w){ unsel(); return; }
-  pick(w); drag = true; moved = false; dx0 = px; dy0 = py;
-});
-addEventListener('pointermove', e => {
-  if (stage !== 's-words') return;
-  if (drag && Math.hypot(e.clientX - px, e.clientY - py) > 8) moved = true;
-  px = e.clientX; py = e.clientY;
-});
-addEventListener('pointerup', e => {
-  if (stage !== 's-words' || !drag) return;
-  drag = false;
-  if (!moved && Math.hypot(e.clientX - dx0, e.clientY - dy0) < 8) return;
-  const t = wordAt(e.clientX, e.clientY);
-  if (t && sel && t !== sel){ tryLink(sel, t); }
-  unsel();
-});
-wordsEl.addEventListener('click', e => { if (e.detail === 0){ const b = e.target.closest('.kw'); if (b){ const r = b.getBoundingClientRect(); px = r.left + r.width / 2; py = r.top + r.height / 2; pick(byT[b.dataset.t]); } } });
-sw.addEventListener('keydown', e => { if (e.key === 'Escape') unsel(); });
-
-async function finale(){
-  done = true; unsel(); ampT = 0;
-  await wait(500);
-  notes.querySelectorAll('.note').forEach(n => n.classList.add('gone'));
-  toast('That’s the whole picture. Step inside.');
-  links.forEach((l, i) => anim(l.ln, [{strokeWidth:1}, {strokeWidth:1.6}], {duration:500, delay:i * 60}));
-  await wait(1900);
-  portal();
-}
-$('#skip').addEventListener('click', () => { if (!busy){ done = true; unsel(); portal(); } });
+$('#skip').addEventListener('click', () => { if (!busy) portal(); });
 
 /* expanding square portal */
 let afterPortal = null;
 async function portal(){
   if (busy) return; busy = true; skipI = true; wake && wake();
   const vw = innerWidth, vh = innerHeight;
-  const inWords = stage === 's-words';
-  const cx2 = inWords ? W.reduce((s, w) => s + w.x, 0) / W.length : G.cx, cy2 = inWords ? W.reduce((s, w) => s + w.y, 0) / W.length : G.cy;
+  const cx2 = G.cx, cy2 = G.cy;
   const sq = $('#sq'), wk = $('#s-work');
   const at = `translate(${cx2}px,${cy2}px)`;
-  toastEl.classList.remove('on');
   await anim(sq, [{opacity:0, transform:`${at} rotate(45deg) scale(0)`}, {opacity:1, transform:`${at} rotate(0deg) scale(1)`}], {duration:1000});
   enterWork();
   const s0 = `inset(${cy2 - 50}px ${vw - cx2 - 50}px ${vh - cy2 - 50}px ${cx2 - 50}px)`;
@@ -772,14 +627,13 @@ async function goIntro(){
   await curtain(() => {
     cur.classList.remove('on');
     if (stage === 's-work'){ try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {} }
-    done = links.length === PAIRS.length; ampT = done ? 0 : 1;
     show('s-words'); startWords();
   });
   busy = false;
 }
 function goWork(){
   if (stage === 's-work'){ if (view === 'info') select(ci); toTop(); return; }
-  found = true; done = true; unsel(); portal();
+  found = true; portal();
 }
 bar.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || busy) return;
