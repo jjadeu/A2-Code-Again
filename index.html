@@ -36,7 +36,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .dots{background:radial-gradient(circle,var(--dot) 1px,transparent 1.35px) calc(var(--u) / -2) calc(var(--u) / -2) / var(--u) var(--u) fixed,var(--bg)}
 .stage{--bg:var(--paper);--dot:rgba(11,11,11,.18);position:fixed;inset:0;visibility:hidden}
 .stage.on{visibility:visible}
-#horse{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}
 /* layout utilities */
 .frame{position:absolute;left:0;top:0;width:100%;height:var(--H)}
 .g5{display:grid;grid-template-columns:repeat(5,var(--cw));column-gap:var(--g);margin-left:var(--m);width:var(--cwid)}
@@ -321,27 +320,7 @@ function show(id){
   navIntro.classList.toggle('on', id !== 's-work'); navWork.classList.toggle('on', id === 's-work');
   navIntro.toggleAttribute('aria-current', id !== 's-work'); navWork.toggleAttribute('aria-current', id === 's-work');
   if (id === 's-work') barWork();
-  HZ.mount(id);
 }
-/* ---------- 0 · the code horse ----------
-   A real-time 3D horse, drawn in characters, behind the light stages (map, reel, statement + Surf Index).
-   The engine (Three.js, the horse's skeleton and gaits, the ASCII pass) is the module assets/horse.js, which loads
-   after this script. Until it is ready, the page's calls are remembered here and handed over when it arrives.
-   It lies resting when the site opens, stands up once, gallops at the pace the Surf Index is scrolled, and slows
-   back to a stand when the scroll stops. Its canvas never takes the mouse. */
-const HZ = {
-  impl: null, want: {mount: 's-map', wake: false},
-  init(){},
-  layout(){ if (this.impl) this.impl.layout(); },
-  mount(id){ this.want.mount = id; if (this.impl) this.impl.mount(id); },
-  wake(){ this.want.wake = true; if (this.impl) this.impl.wake(); },
-  feed(dx){ if (this.impl) this.impl.feed(dx); },
-  env: {get G(){ return G; }, get stage(){ return stage; }}   /* the page grid and the current stage, read live */
-};
-window.HZ = HZ;                                                 /* the module reaches the page only through this */
-HZ.init();
-addEventListener('resize', () => requestAnimationFrame(() => HZ.layout()));
-document.addEventListener('visibilitychange', () => { if (!document.hidden) HZ.layout(); });
 
 /* ---------- 1 · personality map: guess where I sit ---------- */
 const plot = $('#plot'), cur = $('#cur'), cmt = $('#cmt'), me = $('#me'), field = $('#field');
@@ -645,7 +624,6 @@ function surfLoop(){
   T.cur += (T.tgt - T.cur) * (M ? 1 : .1);
   if (Math.abs(T.tgt - T.cur) < .1) T.cur = T.tgt;
   T.vel += ((T.cur - c0) - T.vel) * .2;
-  HZ.feed(T.cur - c0);
   paint();
   T.raf = requestAnimationFrame(surfLoop);
 }
@@ -822,11 +800,8 @@ function revealWork(){
 measurePlot();
 addEventListener('resize', () => { grid(); measurePlot(); layoutPage(); });
 document.fonts && document.fonts.ready.then(() => { measurePlot(); layoutPage(); });
-/* the horse sleeps through the first moment, then wakes up once */
-addEventListener('load', () => setTimeout(() => HZ.wake(), 1100));
 if (location.hash === '#work'){ enterWork(); show('s-work'); revealWork(); }
 }
 </script>
-<script type="module" src="assets/horse.js"></script>
 </body>
 </html>
