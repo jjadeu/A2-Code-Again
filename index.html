@@ -770,7 +770,7 @@ function layoutSurf(){
       const mkEl = document.createElement('i'), ml = document.createElement('span');
       mkEl.className = 'mk'; ml.className = 'ml cap'; ml.textContent = lab;
       ruler.append(mkEl, ml);
-      T.rm.push({el:mkEl, x:g.start - gap / 2 + off, c:''}, {el:ml, x:snap((g.start + g.end) / 2) + off, c:' translateX(-50%)'});
+      T.rm.push({el:mkEl, x:g.start - gap / 2 + off, c:'', seam:!i && !c}, {el:ml, x:snap((g.start + g.end) / 2) + off, c:' translateX(-50%)'});
     });
   }
   tk.style.width = (vw + 2 * u) + 'px';
@@ -795,7 +795,12 @@ function paint(){
     n.el.style.transform = `translate3d(${x.toFixed(2)}px,${(n.y + fy).toFixed(2)}px,0) perspective(1600px) rotateY(${ry.toFixed(2)}deg)`;
   }
   tk.style.transform = `translate3d(${(-wrapTo(cur, 0, u)).toFixed(2)}px,0,0)`;
-  for (const r of T.rm) r.el.style.transform = `translate3d(${wrapTo(r.x - cur, T.lo, T.len).toFixed(2)}px,0,0)${r.c}`;
+  for (const r of T.rm){
+    const rx = wrapTo(r.x - cur, T.lo, T.len);
+    r.el.style.transform = `translate3d(${rx.toFixed(2)}px,0,0)${r.c}`;
+    /* as before: the very start of the index has no marker; it shows only where the row has come round again */
+    if (r.seam){ const o = rx > r.x - cur + 1 ? '' : '0'; if (r.el.style.opacity !== o) r.el.style.opacity = o; }
+  }
   const m0 = G.mU * u, x = m0 + wrapTo(cur + G.cx - m0, 0, T.P);
   const it = T.items.find(s => x < s.x + s.pw + u) || T.items[0], mm = it.mi;
   const txt = `${MONTHS[mm % 12]} ${Math.floor(mm / 12)}`;
