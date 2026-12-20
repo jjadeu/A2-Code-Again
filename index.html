@@ -36,6 +36,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .dots{background:radial-gradient(circle,var(--dot) 1px,transparent 1.35px) calc(var(--u) / -2) calc(var(--u) / -2) / var(--u) var(--u) fixed,var(--bg)}
 .stage{--bg:var(--paper);--dot:rgba(11,11,11,.18);position:fixed;inset:0;visibility:hidden}
 .stage.on{visibility:visible}
+#horse{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}
 /* layout utilities */
 .frame{position:absolute;left:0;top:0;width:100%;height:var(--H)}
 .g5{display:grid;grid-template-columns:repeat(5,var(--cw));column-gap:var(--g);margin-left:var(--m);width:var(--cwid)}
@@ -98,11 +99,10 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
 
 /* 2.2 · kinetic type: left-anchored on a dot; "part/full" and the last word are separate reels, "-time" never moves */
 #kt{position:absolute;left:var(--m);top:calc(var(--cy) - var(--u) * 2);display:flex;height:calc(var(--u) * 3);font:400 var(--fs-k)/calc(var(--u) * 3) var(--display);white-space:pre}
-.kr,#k2{display:block;height:calc(var(--u) * 3);overflow:hidden}
+.kr{display:block;height:calc(var(--u) * 3);overflow:hidden}
 .kr{width:0;perspective:300px}
 .kh{display:block;will-change:transform}
 .kh span{display:block;width:max-content;height:calc(var(--u) * 3);backface-visibility:hidden}
-#k2 i{display:block;font-style:normal;transform:translateY(105%)}
 
 /* 2.3 · statement + surf index: one page that scrolls naturally */
 #s-words{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none}
@@ -237,7 +237,7 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
 
 <section id="s-intro" class="stage dots" aria-label="A little introduction">
   <div class="frame">
-    <div id="kt" aria-live="polite"><span class="kr"><span class="kh"></span></span><span id="k2"><i>-time </i></span><span class="kr"><span class="kh"></span></span></div>
+    <div id="kt" aria-live="polite"><span class="kr"><span class="kh"></span></span><span class="kr"><span class="kh"></span></span><span class="kr"><span class="kh"></span></span></div>
     <div class="g5 band bot">
       <p class="c3 cap" style="justify-self:center">A little introduction</p>
       <p class="c5 end cap dimk" style="opacity:.5">Click to skip</p>
@@ -325,7 +325,192 @@ function show(id){
   navIntro.classList.toggle('on', id !== 's-work'); navWork.classList.toggle('on', id === 's-work');
   navIntro.toggleAttribute('aria-current', id !== 's-work'); navWork.toggleAttribute('aria-current', id === 's-work');
   if (id === 's-work') barWork();
+  HZ.mount(id);
 }
+
+/* ---------- 0 · the code horse ----------
+   A large horse drawn in type, behind the light stages (map, reel, statement + Surf Index). The horse is a small rig —
+   torso, neck, head, tail and two-segment legs — whose joint angles come from a pose. Each frame the rig is painted as a
+   soft silhouette into a tiny offscreen mask (one 2×2 block per character cell); every cell then becomes one character
+   whose density and opacity follow how much of the horse covers it. Nothing is rebuilt: only the angles change.
+   It sleeps when the site opens, stands up once, gallops exactly as far as the Surf Index travels, and settles when
+   the timeline stops. The canvas never takes the mouse and is moved into whichever light stage is showing. */
+const HZ = (() => {
+  const cv = document.createElement('canvas'); cv.id = 'horse'; cv.setAttribute('aria-hidden', 'true');
+  const g = cv.getContext('2d');
+  const mk = document.createElement('canvas'), m = mk.getContext('2d', {willReadFrequently:true});
+  const RAMP = '.,:;-=+*x#%@', SS = 2;
+  /* pose = [neck, head, tail, body pitch, FLu, FLl, FRu, FRl, HLu, HLl, HRu, HRl]
+     neck/head: direction above the horizontal; tail: 0 hangs, π/2 streams back; legs: u swings the upper segment
+     forward from straight down, l bends the lower one (front knees fold back, hocks fold forward). All in the body's frame. */
+  const LIE   = [.32, -1.35, 1.45, .02,  1.45, -2.85, 1.30, -2.60,  1.00, -2.50, .90, -2.30];
+  const NOD   = [.65, -.95, 1.35, .00,  1.45, -2.85, 1.30, -2.60,  1.00, -2.50, .90, -2.30];
+  const FRONT = [.95, -.95, .70, -.80, -.70, .00, -.62, -.08,  1.05, -2.40, .95, -2.25];
+  const STAND = [1.0, -1.05, .22, .00,  .02, .00, -.06, .00,  -.22, .25, -.30, .32];
+  const lerp = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const ease = t => t * t * (3 - 2 * t);
+  /* the wake-up, in three overlapping beats: the head lifts, the forelegs push the chest up, the hind legs follow */
+  const WAKE = [[0, LIE], [.24, NOD], [.6, FRONT], [1, STAND]];
+  function wakePose(t){
+    for (let i = 1; i < WAKE.length; i++) if (t <= WAKE[i][0]){
+      const [t0, a] = WAKE[i - 1], [t1, b] = WAKE[i];
+      return lerp(a, b, ease((t - t0) / (t1 - t0)));
+    }
+    return STAND.slice();
+  }
+  /* a rotary gallop: each leg swings on the same cycle with its own offset; a leg folds while it swings forward */
+  const LEGS = [[.42, .62, .05, 1], [.52, .62, .05, 1], [0, .55, -.2, 0], [.1, .55, -.2, 0]];   /* offset, reach, rest, front? */
+  function gallop(p){
+    const s = k => Math.sin(2 * Math.PI * (p + k));
+    const q = [.74 + .1 * s(.3), -.45 + .08 * s(.1), 1.3 + .12 * s(.6), .07 * s(.1)];
+    for (const [o, A, b, front] of LEGS){
+      const th = 2 * Math.PI * (p - o), flex = Math.pow(Math.max(0, Math.cos(th)), 1.3);
+      q.push(b + A * Math.sin(th), front ? -1.9 * flex : .25 + 1.35 * flex);
+    }
+    return q;
+  }
+  /* the rig, in units where the body is about one long; y grows downwards and the ground is y = 1 */
+  const SH = [.38, .12], HP = [-.40, .08], FL = [.36, .31], HL = [.40, .33];
+  function feet(q){
+    const pts = [], [c, s] = [Math.cos(q[3]), Math.sin(q[3])];
+    const w = (x, y) => [x * c - y * s, x * s + y * c];
+    [[SH, FL, 4], [SH, FL, 6], [HP, HL, 8], [HP, HL, 10]].forEach(([A, L, i]) => {
+      const u = q[i], v = u + q[i + 1];
+      pts.push(w(A[0] + L[0] * Math.sin(u) + (L[1] + .05) * Math.sin(v), A[1] + L[0] * Math.cos(u) + (L[1] + .05) * Math.cos(v)));
+    });
+    [[0, .25], [.40, .25], [-.36, .30], [-.62, .05]].forEach(([x, y]) => pts.push(w(x, y)));
+    return pts;
+  }
+  let tone = 1;
+  const fill = v => { m.fillStyle = `rgb(${v * tone * 255 | 0},0,0)`; };
+  function cap(x1, y1, r1, x2, y2, r2){
+    const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy) || 1e-6, nx = -dy / d, ny = dx / d;
+    m.beginPath();
+    m.moveTo(x1 + nx * r1, y1 + ny * r1); m.lineTo(x2 + nx * r2, y2 + ny * r2);
+    m.lineTo(x2 - nx * r2, y2 - ny * r2); m.lineTo(x1 - nx * r1, y1 - ny * r1); m.closePath();
+    m.moveTo(x1 + r1, y1); m.arc(x1, y1, r1, 0, 7);
+    m.moveTo(x2 + r2, y2); m.arc(x2, y2, r2, 0, 7);
+    m.fill();
+  }
+  const oval = (x, y, rx, ry, a = 0) => { m.beginPath(); m.ellipse(x, y, rx, ry, a, 0, 7); m.fill(); };
+  function leg(A, L, u, l, front, v){
+    fill(v);
+    const kx = A[0] + L[0] * Math.sin(u), ky = A[1] + L[0] * Math.cos(u), w = u + l;
+    const fx = kx + L[1] * Math.sin(w), fy = ky + L[1] * Math.cos(w);
+    cap(A[0], A[1], front ? .12 : .16, kx, ky, .062);
+    cap(kx, ky, .06, fx, fy, .045);
+    cap(fx, fy, .045, fx + .06 * Math.sin(w), fy + .06 * Math.cos(w), .055);
+  }
+  function rig(q, run, t){
+    const [nk, hd, tl, br] = q;
+    m.rotate(br);
+    leg(HP, HL, q[10], q[11], 0, .5); leg(SH, FL, q[6], q[7], 1, .5);           /* far side, a shade lighter */
+    /* tail: three links that droop at rest and stream and ripple while running */
+    fill(.75);
+    let x = -.6, y = -.1, a = tl;
+    for (let i = 0; i < 3; i++){
+      a += .18 - run * .12 + run * .14 * Math.sin(t * 9 - i);
+      const len = [.16, .19, .22][i], nx = x - len * Math.sin(a), ny = y + len * Math.cos(a);
+      cap(x, y, [.07, .05, .035][i], nx, ny, [.05, .035, .015][i]); x = nx; y = ny;
+    }
+    fill(.92);
+    oval(0, .02, .56, .23); oval(.40, 0, .20, .25); oval(-.36, -.03, .27, .27); oval(.26, -.15, .17, .1);
+    const bx = .42, by = -.08, ux = Math.cos(nk), uy = -Math.sin(nk), nx = bx + .52 * ux, ny = by + .52 * uy;
+    fill(1);
+    cap(bx, by, .18, nx, ny, .085);                                               /* neck */
+    const hx = Math.cos(hd), hy = -Math.sin(hd);
+    oval(nx + .07 * hx, ny + .07 * hy, .11, .09, hd < 0 ? -hd : hd);
+    cap(nx, ny, .1, nx + .44 * hx, ny + .44 * hy, .065);                          /* head */
+    fill(.85);
+    cap(nx - .02 * ux, ny - .02 * uy, .03, nx + .1 * Math.cos(nk + .7), ny - .1 * Math.sin(nk + .7), .01);   /* ear */
+    fill(.7);
+    for (let i = 0; i < 6; i++){                                                  /* mane */
+      const f = .12 + i * .15, px = bx + (nx - bx) * f + .14 * (1 - f * .5) * -uy, py = by + (ny - by) * f + .14 * (1 - f * .5) * ux;
+      const fl = run * .05 * Math.sin(t * 11 + i * 1.3);
+      cap(px, py, .035, px - .1 - run * .05, py + .04 + fl, .01);
+    }
+    leg(HP, HL, q[8], q[9], 0, .95); leg(SH, FL, q[4], q[5], 1, .95);            /* near side */
+  }
+  /* layout: one horse, centred on the page's centre dot, its hooves on the Surf Index ruler's baseline */
+  const L = {S:0, ox:0, gy:0, bx:0, bwid:0, cols:0, rows:0, cw:7, ch:10, rnd:null, dpr:1};
+  function layout(){
+    const vw = innerWidth, H = G.rows * G.u, mob = vw <= 820, dpr = Math.min(2, devicePixelRatio || 1);
+    L.cw = mob ? 5 : 7; L.ch = mob ? 7 : 10; L.dpr = dpr;
+    L.S = Math.min(vw * .9 / 2.6, H * .62 / 1.75);
+    L.gy = H - G.u * 4; L.ox = G.cx;
+    L.bx = Math.floor((L.ox - 1.5 * L.S) / L.cw) * L.cw; L.by = Math.floor((L.gy - 2.1 * L.S) / L.ch) * L.ch;
+    L.cols = Math.ceil(3.1 * L.S / L.cw); L.rows = Math.ceil((L.gy + .1 * L.S - L.by) / L.ch);
+    mk.width = L.cols * SS; mk.height = L.rows * SS;
+    L.rnd = Float32Array.from({length:L.cols * L.rows + 997}, () => Math.random());
+    cv.width = vw * dpr; cv.height = innerHeight * dpr;
+    dirty = true;
+  }
+  const RUNSTEP = 2.4;          /* body lengths covered by one stride: the legs keep pace with the timeline */
+  let mode = M ? 'stand' : 'sleep', w0 = 0, run = 0, phase = 0, acc = 0, vs = 0, tick = 0, raf = 0, last = 0, dirty = true, idle = 0;
+  function draw(q, t){
+    /* paint the silhouette into the mask, grounded so the lowest hoof (or the belly) rests on the baseline */
+    let low = -9; for (const p of feet(q)) low = Math.max(low, p[1]);
+    m.setTransform(1, 0, 0, 1, 0, 0); m.fillStyle = '#000'; m.fillRect(0, 0, mk.width, mk.height);
+    const sx = L.S * SS / L.cw, sy = L.S * SS / L.ch;
+    m.setTransform(sx, 0, 0, sy, (L.ox - L.bx) * SS / L.cw, (L.gy - L.S * low - L.by) * SS / L.ch);
+    rig(q, run, t);
+    const px = m.getImageData(0, 0, mk.width, mk.height).data;
+    g.setTransform(L.dpr, 0, 0, L.dpr, 0, 0); g.clearRect(0, 0, innerWidth, innerHeight);
+    g.font = `${L.ch - 1}px "PP Neue Montreal", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const lv = [[], [], [], [], [], []], n = RAMP.length, W = mk.width, R = L.rnd, off = ((tick | 0) * 131) % 997;
+    for (let j = 0; j < L.rows; j++) for (let i = 0; i < L.cols; i++){
+      let s = 0;
+      for (let b = 0; b < SS; b++){ const o = ((j * SS + b) * W + i * SS) * 4; for (let a = 0; a < SS; a++) s += px[o + a * 4]; }
+      const d = s / (SS * SS * 255);
+      if (d < .05) continue;
+      const k = j * L.cols + i, r = R[k + off] - .5;
+      const ci = Math.max(0, Math.min(n - 1, Math.round(d * (n - 1) + r * 2.2)));
+      lv[Math.min(5, d * 6 | 0)].push(RAMP[ci], L.bx + i * L.cw + L.cw / 2, L.by + j * L.ch + L.ch / 2);
+    }
+    lv.forEach((a, i) => {
+      g.fillStyle = `rgba(11,11,11,${(.06 + .066 * i).toFixed(3)})`;
+      for (let k = 0; k < a.length; k += 3) g.fillText(a[k], a[k + 1], a[k + 2]);
+    });
+  }
+  function frame(now){
+    raf = 0;
+    if (stage === 's-work' || document.hidden) return;
+    const dt = Math.min(.05, last ? (now - last) / 1000 : .016), t = now / 1000; last = now;
+    /* running: the stride follows the distance the timeline actually travelled; the gallop fades in and out with speed */
+    vs += (acc / dt - vs) * .12;
+    const target = Math.min(1, vs / 260);
+    run += (target - run) * (target > run ? .08 : .045);
+    if (run < .002) run = 0;
+    phase = (phase + acc / (RUNSTEP * L.S)) % 1; tick += acc / (RUNSTEP * L.S) * 9; acc = 0;
+    let q;
+    if (mode === 'sleep') q = LIE.slice();
+    else if (mode === 'wake'){
+      const k = (now - w0) / 3400;
+      if (k >= 1){ mode = 'stand'; q = STAND.slice(); } else q = wakePose(k);
+    } else q = STAND.slice();
+    if (!M){
+      /* breathing, a slow ear-and-head drift and a tail that sways: alive even at rest */
+      const b = mode === 'sleep' ? .4 : 1;
+      q[0] += .025 * b * Math.sin(t * .8); q[1] += .03 * b * Math.sin(t * .6 + 1); q[2] += .05 * b * Math.sin(t * .9);
+    }
+    if (run > 0) q = lerp(q, gallop(phase), ease(run));
+    /* at rest, a lighter redraw rate is plenty */
+    idle = run > 0 || mode === 'wake' ? 0 : idle + 1;
+    if (dirty || idle % 3 === 0){ draw(q, t); dirty = false; }
+    if (!M) raf = requestAnimationFrame(frame);
+  }
+  const go = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  return {
+    init(){ layout(); $('#s-map').prepend(cv); go(); },
+    layout(){ layout(); go(); },
+    mount(id){ if (id === 's-work') return; $('#' + id).prepend(cv); dirty = true; go(); },
+    wake(){ if (mode === 'sleep'){ mode = 'wake'; w0 = performance.now(); go(); } },
+    feed(dx){ if (M) return; acc += Math.abs(dx); if (dx) go(); }
+  };
+})();
+HZ.init();
+addEventListener('resize', () => requestAnimationFrame(() => HZ.layout()));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) HZ.layout(); });
 
 /* ---------- 1 · personality map: guess where I sit ---------- */
 const plot = $('#plot'), cur = $('#cur'), cmt = $('#cmt'), me = $('#me'), field = $('#field');
@@ -436,31 +621,34 @@ async function reveal(hold){
 }
 
 /* ---------- 2.2 · kinetic type (voku-style rolling reels) ----------
-   The line is three pieces from one fixed left edge: a reel for "part/full" (fixed width), a static "-time ",
-   and a reel for the last word. Only the piece that changes rolls; nothing left of it ever moves. */
+   The line is three reels from one fixed left edge: "part/full", "-time " and the last word. When "part" becomes
+   "full" the whole phrase rolls together (all three reels, "designer" included); after that only the last word rolls.
+   Every reel moves with the same easing, so the phrase enters, changes and leaves as one piece. */
 const SEQ = [['part','designer'],['full','designer'],['full','risktaker'],['full','strategy-thinker'],['full','chance taker'],['full','beauty-enjoyer'],['full','tools tryer'],['full','anime-lover']];
 const HOLD = [2600, 1500, 1300, 620, 620, 620, 620, 1700];
-const kt = $('#kt'), k2 = $('#k2 i');
+const kt = $('#kt');
 const R = [...kt.querySelectorAll('.kr')].map(el => ({el, h:el.firstElementChild, w:0, wT:0, y:0, yT:0, lh:0}));
 let kraf = 0, skipI = false, wake = null, kfw = 0;
 function kMeasure(){
   const probe = t => { const s = document.createElement('span'); s.textContent = t; s.style.cssText = 'position:absolute;visibility:hidden;white-space:pre'; kt.appendChild(s); const w = s.getBoundingClientRect().width; s.remove(); return w; };
   kfw = Math.max(probe('part'), probe('full'));
   R[0].el.style.width = kfw + 'px';
+  R[1].el.style.width = probe('-time ') + 'px';
 }
-function kAdd(r, t){
+/* keep: leave the reel's width as it is (the exit rolls the words away without squeezing the last one) */
+function kAdd(r, t, keep){
   const s = document.createElement('span'); s.textContent = t || ' ';
   r.h.appendChild(s);
   r.lh = s.offsetHeight;
   /* "full" is narrower than "part": track it out to the same width, so "-time" keeps its place without a gap */
   if (r === R[0] && t){ const d = kfw - s.getBoundingClientRect().width; if (d > .5) s.style.letterSpacing = d / t.length + 'px'; }
-  r.wT = t ? s.offsetWidth : 0;
+  if (!keep) r.wT = t ? s.offsetWidth : 0;
   r.yT = -r.lh * (r.h.children.length - 1);
 }
 function kLoop(){
   if (stage !== 's-intro'){ kraf = 0; return; }
   for (const r of R){
-    if (r !== R[0]){ r.w += (r.wT - r.w) * (M ? 1 : .1); r.el.style.width = r.w + 'px'; }
+    if (r === R[2]){ r.w += (r.wT - r.w) * (M ? 1 : .1); r.el.style.width = r.w + 'px'; }
     r.y += (r.yT - r.y) * (M ? 1 : .2);
     r.h.style.transform = `translate3d(0,${r.y}px,0)`;
     [...r.h.children].forEach((s, i) => {
@@ -474,22 +662,20 @@ function kLoop(){
 const nap = ms => new Promise(r => { wake = r; setTimeout(r, M ? 400 : ms); });
 async function runIntro(){
   kMeasure();
-  R.forEach(r => { r.h.innerHTML = ''; r.y = r.yT = 0; if (r !== R[0]){ r.w = r.wT = 0; r.el.style.width = '0px'; } kAdd(r, ''); });
-  k2.getAnimations().forEach(a => a.cancel());
-
+  R.forEach(r => { r.h.innerHTML = ''; r.y = r.yT = 0; if (r === R[2]){ r.w = r.wT = 0; r.el.style.width = '0px'; } kAdd(r, '', r !== R[2]); });
   if (!kraf) kraf = requestAnimationFrame(kLoop);
   await nap(350);
   let prev = ['', ''];
   for (let i = 0; i < SEQ.length && (i === 0 || !skipI); i++){
     const [a, b] = SEQ[i];
-    if (a !== prev[0]) kAdd(R[0], a);
-    if (i === 0) anim(k2, [{transform:'translateY(105%)'}, {transform:'translateY(0)'}], {duration:700, delay:60});
-    if (b !== prev[1]) kAdd(R[1], b);
+    /* the descriptor changing (or the first line) rolls the whole phrase; otherwise only the last word */
+    if (a !== prev[0]){ kAdd(R[0], a); kAdd(R[1], '-time ', true); kAdd(R[2], b); }
+    else if (b !== prev[1]) kAdd(R[2], b);
     prev = SEQ[i];
     await nap(HOLD[i]);
   }
-  kAdd(R[0], ''); kAdd(R[1], '');
-  anim(k2, [{transform:'translateY(0)'}, {transform:'translateY(-105%)'}], {duration:600});
+  /* exit: all three reels roll up in the same frame, with the same easing, and leave together */
+  R.forEach(r => kAdd(r, '', true));
   await wait(900);
   if (stage !== 's-intro' || busy) return;
   show('s-words'); startWords();
@@ -606,9 +792,11 @@ function paint(){
 function surfLoop(){
   if (stage !== 's-words'){ T.raf = 0; return; }
   rebase();
+  const c0 = T.cur;
   T.tgt = surfTarget();
   T.cur += (T.tgt - T.cur) * (M ? 1 : .14);
   if (Math.abs(T.tgt - T.cur) < .3) T.cur = T.tgt;
+  HZ.feed(T.cur - c0);
   paint();
   T.raf = requestAnimationFrame(surfLoop);
 }
@@ -749,6 +937,8 @@ function revealWork(){
 measurePlot();
 addEventListener('resize', () => { grid(); measurePlot(); layoutPage(); });
 document.fonts && document.fonts.ready.then(() => { measurePlot(); layoutPage(); });
+/* the horse sleeps through the first moment, then wakes up once */
+addEventListener('load', () => setTimeout(() => HZ.wake(), 1100));
 if (location.hash === '#work'){ enterWork(); show('s-work'); revealWork(); }
 }
 </script>
