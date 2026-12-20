@@ -3,12 +3,12 @@
 
    What is kept from the original Three.js + AsciiEffect setup
    - a Three.js scene, a narrow 4.5° perspective camera (almost orthographic, so the horse keeps its proportions),
-     MeshNormalMaterial as the only shading, and the clipping-plane reveal (the horse "grows" in from the ground);
-   - AsciiEffect's way of turning the picture into text: render the scene small, read the pixels back, take each
-     sample's brightness (0.3 R + 0.59 G + 0.11 B) and pick a character from the same ramp ' .:-=+*1#%@0$!*';
+     surface normals as the source of the shading, and the clipping-plane reveal (the horse "grows" in from the ground);
+   - AsciiEffect's way of turning the picture into text: render the scene small, read the pixels back, turn each
+     cell's tone into a character from a density ramp (here ' .:-=+*1#%@0$', light to dense);
    - a coarser ASCII resolution on phones.
    What is different
-   - no random STL and no turning on the spot: the horse is built here from solids on a skeleton of joints
+   - no random STL and no turning on the spot: the horse is built here as smooth skinned surfaces on a skeleton
      (front: elbow, knee, fetlock; hind: hip, stifle, hock, fetlock; neck, head, a four-link tail) and it is the
      joints that move. The camera never moves and the horse always faces right, side on;
    - the characters are drawn onto one canvas in the site's own typeface instead of AsciiEffect's table of text
@@ -24,89 +24,207 @@ const HZ = window.HZ, ENV = HZ.env;
 const G = new Proxy({}, {get: (_, k) => ENV.G[k]});          /* the page grid (units, centre), always current */
 
 const DEG = Math.PI / 180;
-const RAMP = ' .:-=+*1#%@0$!*';                       /* the original effect's characters, lightest first */
+const RAMP = ' .:-=+*1#%@0$';                         /* light to dense; a space is an empty cell */
 const SS = 2;                                         /* samples per cell on each axis */
 const M = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ---------- the horse: shared geometry and one material, solids hung on joints ----------
+/* ---------- the horse: continuous skinned surfaces on a skeleton of joints ----------
    Units: about one body length (point of shoulder to point of buttock); the horse faces +x, +y is up and the
-   ground is y = 0. A joint's rotation.z swings what hangs from it: positive brings a hoof forward. */
-const mat = new THREE.MeshNormalMaterial();
-const SPHERE = new THREE.SphereGeometry(1, 24, 16);
-const geos = [SPHERE];
-const joint = (p, x, y, z = 0) => { const j = new THREE.Group(); j.position.set(x, y, z); p.add(j); return j; };
+   ground is y = 0. A joint's rotation.z swings what hangs from it: positive brings a hoof forward.
+   Every part (torso, neck and head, each leg, the tail, the mane) is one smooth tube lofted through anatomical
+   cross-sections and skinned to the joints, so the body bends as one surface instead of a chain of blobs.
+
+   The material writes what the character pass needs instead of a colour:
+   R how squarely the surface faces the viewer (1 = full on, 0 = the silhouette edge),
+   G how much it faces a key light from above and behind the horse, B the depth of the surface (near side +z). */
+const mat = new THREE.ShaderMaterial({
+  clipping: true, side: THREE.DoubleSide,
+  vertexShader: `
+    #include <common>
+    #include <skinning_pars_vertex>
+    #include <clipping_planes_pars_vertex>
+    varying vec3 vN; varying float vZ;
+    void main(){
+      #include <beginnormal_vertex>
+      #include <skinbase_vertex>
+      #include <skinnormal_vertex>
+      #include <defaultnormal_vertex>
+      #include <begin_vertex>
+      #include <skinning_vertex>
+      #include <project_vertex>
+      #include <clipping_planes_vertex>
+      vN = transformedNormal;
+      vZ = (modelMatrix * vec4(transformed, 1.0)).z;
+    }`,
+  fragmentShader: `
+    #include <clipping_planes_pars_fragment>
+    varying vec3 vN; varying float vZ;
+    void main(){
+      #include <clipping_planes_fragment>
+      vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
+      float face = clamp(n.z, 0.0, 1.0);
+      float key = clamp(dot(n, normalize(vec3(-0.3, 0.75, 0.6))), 0.0, 1.0);
+      gl_FragColor = vec4(face, key, clamp(vZ * 0.8 + 0.5, 0.0, 1.0), 1.0);
+    }`
+});
+const geos = [];
+const BONES = [];
+const joint = (p, x, y, z = 0) => { const j = new THREE.Bone(); j.position.set(x, y, z); p.add(j); BONES.push(j); return j; };
 const mark = (p, x, y) => { const o = new THREE.Object3D(); o.position.set(x, y, 0); p.add(o); return o; };
-function ell(p, x, y, rx, ry, rz, rot = 0){
-  const m = new THREE.Mesh(SPHERE, mat); m.position.set(x, y, 0); m.scale.set(rx, ry, rz); m.rotation.z = rot; p.add(m); return m;
-}
-/* a tapered segment hanging from its joint along local -y; zs flattens it side to side */
-function seg(p, len, r1, r2, zs = 1){
-  const g = new THREE.CylinderGeometry(r1, r2, len, 16, 1); g.translate(0, -len / 2, 0); geos.push(g);
-  const m = new THREE.Mesh(g, mat); m.scale.z = zs; p.add(m); return m;
-}
 
 const scene = new THREE.Scene();
 const root = new THREE.Group(); scene.add(root);
 const body = joint(root, 0, .74);
-/* torso: barrel, chest and shoulder, hindquarters, withers, croup, the front of the chest */
-ell(body, 0, -.01, .44, .22, .2);
-ell(body, .3, 0, .24, .25, .19);
-ell(body, -.32, .02, .26, .24, .21);
-ell(body, .2, .15, .2, .1, .11, -.2);
-ell(body, -.3, .14, .22, .11, .17, .08);
-ell(body, .33, -.11, .12, .15, .17);
-ell(body, .44, .02, .1, .16, .15, .4);
-const groundMarks = [mark(body, 0, -.23), mark(body, .3, -.24), mark(body, -.36, -.23), mark(body, -.5, -.16)];
+const groundMarks = [mark(body, -.06, -.2), mark(body, .3, -.16), mark(body, -.36, -.16), mark(body, -.5, -.12)];
 
-/* neck and head */
+/* neck and head, tail */
 const neck = joint(body, .36, .1);
-ell(neck, .06, -.02, .17, .2, .13);
-ell(neck, .27, 0, .2, .13, .095);
-ell(neck, .47, 0, .12, .1, .075);
-for (let i = 0; i < 6; i++) ell(neck, .04 + i * .09, .17 - i * .016, .075, .035, .03, -.1);   /* mane */
 const head = joint(neck, .55, 0);
-ell(head, .06, 0, .1, .09, .08);
-ell(head, .1, -.045, .12, .095, .085);
-const face = joint(head, .1, .01); face.rotation.z = Math.PI / 2; seg(face, .32, .075, .05, .8);
-ell(head, .43, -.01, .07, .06, .055);
-{
-  const g = new THREE.ConeGeometry(.028, .1, 10); g.translate(0, .05, 0); geos.push(g);
-  for (const z of [-.04, .04]){ const e = new THREE.Mesh(g, mat); e.position.set(.01, .08, z); e.rotation.z = .5; head.add(e); }
-}
+const tail = [joint(body, -.55, .12)];
+for (const l of [.14, .17, .17]) tail.push(joint(tail[tail.length - 1], 0, -l));
 
-/* tail: a dock and three links of hair */
-const tail = [joint(body, -.54, .13)];
-ell(tail[0], 0, -.03, .05, .07, .045); seg(tail[0], .14, .045, .04, .7);
-[[.14, .045, .07], [.17, .07, .065], [.17, .065, .02]].forEach(([l, r1, r2], i) => {
-  const j = joint(tail[i], 0, i ? -[.14, .17, .17][i - 1] : -.14); seg(j, l, r1, r2, .45); tail.push(j);
-});
-
-/* legs */
-function hoof(fet, len){
-  const j = joint(fet, 0, -len);
-  const g = new THREE.CylinderGeometry(.034, .048, .06, 16, 1); g.translate(0, -.03, 0); geos.push(g);
-  j.add(new THREE.Mesh(g, mat));
-  return {j, marks:[mark(j, 0, -.06), mark(j, .035, -.06)]};
-}
+/* legs: front = elbow, knee, fetlock, hoof; hind = hip, stifle, hock, fetlock, hoof */
+const feetOf = j => [mark(j, 0, -.06), mark(j, .035, -.06)];
 function frontLeg(z){
-  const elbow = joint(body, .3, -.17, z);
-  ell(elbow, 0, -.05, .075, .11, .065); seg(elbow, .25, .06, .04, .85);
-  const knee = joint(elbow, 0, -.25); ell(knee, 0, 0, .045, .045, .04); seg(knee, .18, .033, .03, .8);
-  const fet = joint(knee, 0, -.18); ell(fet, 0, -.005, .038, .04, .035); seg(fet, .085, .03, .028, .85);
-  const h = hoof(fet, .085);
-  return {js:[elbow, knee, fet], hoof:h.j, feet:h.marks, folds:[mark(knee, 0, -.04), mark(fet, 0, -.04)]};
+  const elbow = joint(body, .3, -.17, z), knee = joint(elbow, 0, -.25), fet = joint(knee, 0, -.18), hoof = joint(fet, 0, -.085);
+  return {js:[elbow, knee, fet], hoof, z, feet:feetOf(hoof), folds:[mark(knee, 0, -.04), mark(fet, 0, -.04)]};
 }
 function hindLeg(z){
-  const hip = joint(body, -.3, .01, z);
-  ell(hip, .02, -.12, .13, .18, .1); seg(hip, .28, .09, .06, .9);
-  const stifle = joint(hip, 0, -.28); ell(stifle, -.01, -.07, .075, .11, .06); seg(stifle, .24, .06, .035, .8);
-  const hock = joint(stifle, 0, -.24); ell(hock, -.02, .01, .05, .05, .04); seg(hock, .17, .034, .03, .8);
-  const fet = joint(hock, 0, -.17); ell(fet, 0, -.005, .038, .04, .035); seg(fet, .085, .03, .028, .85);
-  const h = hoof(fet, .085);
-  return {js:[hip, stifle, hock, fet], hoof:h.j, feet:h.marks, folds:[mark(stifle, 0, -.05), mark(hock, -.03, -.02), mark(fet, 0, -.04)]};
+  const hip = joint(body, -.3, .01, z), stifle = joint(hip, 0, -.28), hock = joint(stifle, 0, -.24),
+        fet = joint(hock, 0, -.17), hoof = joint(fet, 0, -.085);
+  return {js:[hip, stifle, hock, fet], hoof, z, feet:feetOf(hoof), folds:[mark(stifle, 0, -.05), mark(hock, -.03, -.02), mark(fet, 0, -.04)]};
 }
 /* the horse's right side faces the camera (+z): far = left legs, near = right legs */
 const FL = frontLeg(-.12), FR = frontLeg(.12), HL = hindLeg(-.13), HR = hindLeg(.13);
+
+/* cross-sections: [x, y, up, down, half-width, bones] in the frame joint's space, in the pose where every joint
+   is at zero (legs and tail hanging straight, neck and head straight ahead). up/down are the radii on either side
+   of the path (top/bottom for the torso, neck and head; front/back for the legs and the tail). */
+const W = (...p) => p;                                     /* [[bone, weight], ...] */
+const TORSO = [
+  [-.575, .05, .02, .02, .02, body],
+  [-.55, .05, .11, .12, .11, body],                        /* point of buttock */
+  [-.48, .06, .18, .2, .18, body],
+  [-.37, .07, .2, .22, .21, body],                         /* hindquarters, the croup on top */
+  [-.23, .05, .185, .2, .2, body],                        /* loin and flank */
+  [-.07, .02, .185, .2, .21, body],                        /* barrel, the back dips a little */
+  [.09, .03, .195, .215, .21, body],
+  [.23, .06, .21, .22, .2, body],                          /* withers */
+  [.34, .06, .19, .22, .17, body],                         /* shoulder */
+  [.43, .03, .15, .18, .14, body],                         /* breast */
+  [.49, .01, .09, .11, .09, body],
+  [.52, 0, .02, .02, .02, body]
+];
+const NECK_HEAD = [
+  [-.16, -.03, .17, .2, .16, body],                        /* rooted deep in the shoulders */
+  [-.04, -.01, .16, .17, .14, W([body, .5], [neck, .5])],
+  [.1, .01, .14, .13, .11, neck],                          /* the crest on top, the throat below */
+  [.25, .02, .12, .1, .085, neck],
+  [.4, .02, .105, .085, .072, neck],
+  [.5, .02, .1, .09, .07, W([neck, .6], [head, .4])],      /* throatlatch */
+  [.57, .02, .1, .11, .08, W([neck, .15], [head, .85])],   /* poll and jowl */
+  [.64, .0, .09, .115, .085, head],                        /* the cheek, deepest under the eye */
+  [.73, .01, .075, .08, .068, head],
+  [.82, .02, .062, .058, .058, head],                      /* the bridge of the nose */
+  [.9, .015, .06, .062, .058, head],                       /* muzzle */
+  [.95, 0, .045, .05, .046, head],
+  [.975, -.005, .015, .015, .015, head]
+];
+const MANE = [
+  [.02, .13, .005, .005, .005, neck], [.08, .14, .04, .03, .022, neck], [.25, .125, .045, .03, .022, neck],
+  [.42, .11, .04, .03, .02, neck], [.53, .1, .035, .03, .018, W([neck, .5], [head, .5])], [.58, .1, .005, .005, .005, head]
+];
+const TAIL = [
+  [0, .03, .02, .02, .02, tail[0]],
+  [0, .01, .05, .05, .045, tail[0]],                       /* the dock */
+  [0, -.07, .045, .045, .04, tail[0]],
+  [0, -.14, .045, .045, .03, W([tail[0], .5], [tail[1], .5])],
+  [0, -.23, .05, .05, .026, tail[1]],                       /* the hair fans out, flat side to side */
+  [0, -.31, .055, .055, .024, W([tail[1], .5], [tail[2], .5])],
+  [0, -.4, .055, .055, .022, tail[2]],
+  [0, -.48, .045, .045, .018, W([tail[2], .5], [tail[3], .5])],
+  [0, -.57, .028, .028, .013, tail[3]],
+  [0, -.635, .01, .01, .008, tail[3]]
+];
+const FRONT = (L) => { const [E, K, F] = L.js, H = L.hoof; return [
+  [0, .15, .06, .06, .05, body],
+  [0, .12, .09, .09, .065, body],                             /* arm and point of elbow, inside the chest */
+  [0, .03, .085, .095, .065, W([body, .5], [E, .5])],
+  [0, -.04, .072, .062, .058, E],                          /* forearm: muscle at the top */
+  [0, -.13, .052, .044, .044, E],
+  [0, -.21, .038, .035, .035, E],
+  [0, -.25, .042, .04, .038, W([E, .5], [K, .5])],         /* knee */
+  [0, -.3, .03, .03, .028, K],                             /* cannon, slim */
+  [0, -.4, .028, .031, .027, K],
+  [0, -.43, .036, .042, .033, W([K, .5], [F, .5])],        /* fetlock */
+  [0, -.47, .027, .028, .025, F],                          /* pastern */
+  [0, -.505, .031, .031, .03, W([F, .5], [H, .5])],        /* coronet */
+  [0, -.54, .042, .036, .04, H],                           /* hoof */
+  [0, -.575, .047, .04, .044, H],
+  [0, -.58, .02, .02, .02, H]
+]; };
+const HIND = (L) => { const [T, S, Hk, F] = L.js, H = L.hoof; return [
+  [0, .14, .06, .06, .05, body],
+  [0, .1, .12, .12, .08, body],
+  [0, -.02, .13, .13, .085, W([body, .5], [T, .5])],
+  [0, -.12, .12, .11, .08, T],                              /* thigh */
+  [0, -.22, .095, .08, .068, W([T, .6], [S, .4])],           /* stifle */
+  [0, -.3, .062, .08, .062, S],                            /* gaskin: the muscle at the back */
+  [0, -.4, .042, .062, .045, S],
+  [0, -.49, .034, .056, .035, W([S, .5], [Hk, .5])],       /* hock and its point */
+  [0, -.55, .03, .034, .03, Hk],
+  [0, -.66, .028, .031, .027, Hk],
+  [0, -.69, .036, .042, .033, W([Hk, .5], [F, .5])],
+  [0, -.73, .027, .028, .025, F],
+  [0, -.765, .031, .031, .03, W([F, .5], [H, .5])],
+  [0, -.8, .042, .036, .04, H],
+  [0, -.835, .047, .04, .044, H],
+  [0, -.84, .02, .02, .02, H]
+]; };
+const LOFTS = [[body, TORSO, 0], [neck, NECK_HEAD, 0], [neck, MANE, 0], [tail[0], TAIL, 0],
+  ...[FL, FR].map(L => [L.js[0], FRONT(L), 0]), ...[HL, HR].map(L => [L.js[0], HIND(L), 0])];
+
+/* build every tube in the zero pose, then bind it to the skeleton */
+root.updateMatrixWorld(true);
+const skeleton = new THREE.Skeleton(BONES);
+{
+  const N = 20, P = new THREE.Vector3(), T = new THREE.Vector3();
+  for (const [frame, rings] of LOFTS){
+    const pts = rings.map(r => frame.localToWorld(new THREE.Vector3(r[0], r[1], 0)));
+    const pos = [], si = [], sw = [], idx = [];
+    const skin = b => {
+      const ws = b instanceof THREE.Bone ? [[b, 1]] : b;
+      for (let k = 0; k < 4; k++){ si.push(ws[k] ? BONES.indexOf(ws[k][0]) : 0); sw.push(ws[k] ? ws[k][1] : 0); }
+    };
+    const R = rings.length;
+    pos.push(...pts[0].toArray()); skin(rings[0][5]);
+    rings.forEach((r, k) => {
+      T.subVectors(pts[Math.min(R - 1, k + 1)], pts[Math.max(0, k - 1)]).normalize();
+      for (let i = 0; i < N; i++){
+        const a = i / N * Math.PI * 2, s = Math.sin(a), c = Math.cos(a);
+        P.copy(pts[k]); P.x += -T.y * (s >= 0 ? r[2] : r[3]) * s; P.y += T.x * (s >= 0 ? r[2] : r[3]) * s; P.z += r[4] * c;
+        pos.push(P.x, P.y, P.z); skin(r[5]);
+      }
+    });
+    pos.push(...pts[R - 1].toArray()); skin(rings[R - 1][5]);
+    const v = (k, i) => 1 + k * N + (i % N), E = 1 + R * N;
+    for (let i = 0; i < N; i++){
+      idx.push(0, v(0, i + 1), v(0, i));
+      for (let k = 0; k < R - 1; k++) idx.push(v(k, i), v(k + 1, i), v(k, i + 1), v(k, i + 1), v(k + 1, i), v(k + 1, i + 1));
+      idx.push(E, v(R - 1, i), v(R - 1, i + 1));
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
+    g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
+    g.setIndex(idx); g.computeVertexNormals(); geos.push(g);
+    const m = new THREE.SkinnedMesh(g, mat); m.frustumCulled = false;
+    root.add(m); m.updateMatrixWorld(true); m.bind(skeleton, m.matrixWorld);
+  }
+  /* ears: small cones on the poll, pricked forward a little */
+  const g = new THREE.ConeGeometry(.026, .1, 10); g.translate(0, .05, 0); geos.push(g);
+  for (const z of [-.035, .035]){ const e = new THREE.Mesh(g, mat); e.position.set(.03, .09, z); e.rotation.z = .35; head.add(e); }
+}
 
 /* ---------- poses ----------
    q = [pitch, neck, head, tail,  FL a k f,  FR a k f,  HL t g h f,  HR t g h f]  in degrees.
@@ -213,14 +331,14 @@ renderer.localClippingEnabled = true;
 renderer.setClearColor(0x000000, 0);
 const camera = new THREE.PerspectiveCamera(4.5, 1, 1, 1000);
 const reveal = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);          /* keeps what is below the plane's height */
-let rt = null, buf = null, rnd = null;
+let rt = null, buf = null, rnd = null, cC = null, cZ = null, cD = null;
 
 const L = {S:0, ox:0, gy:0, bx:0, by:0, cols:0, rows:0, cw:7, ch:10, dpr:1};
 function layout(){
   const vw = innerWidth, H = G.rows * G.u, mob = vw <= 820;
   L.dpr = Math.min(2, devicePixelRatio || 1);
   /* one cell is one character: the phone's ASCII is coarser, like the original's 0.25 against 0.2 */
-  L.cw = mob ? 5 : 7; L.ch = mob ? 7 : 10;
+  L.cw = mob ? 5 : 6; L.ch = mob ? 7 : 9;
   L.S = Math.min(vw * .9 / 2.6, H * .62 / 1.75);
   L.gy = H - G.u * 4; L.ox = G.cx;
   /* the box the horse can ever reach, from the streaming tail to the reaching nose, from the ground to the
@@ -235,6 +353,7 @@ function layout(){
     rt = new THREE.WebGLRenderTarget(w, h, {depthBuffer:true});
     buf = new Uint8Array(w * h * 4);
     rnd = Float32Array.from({length:L.cols * L.rows + 997}, () => Math.random());
+    cC = new Float32Array(L.cols * L.rows); cZ = new Float32Array(L.cols * L.rows); cD = new Float32Array(L.cols * L.rows);
   }
   /* the camera looks straight at the side of the horse and frames exactly that box, one unit = S pixels */
   const W = L.cols * L.cw, Hh = L.rows * L.ch;
@@ -248,6 +367,7 @@ function layout(){
 }
 
 let tick = 0;
+const GAP = .09;                     /* a nearer surface this much in front of a neighbour cuts a gap behind it */
 function draw(){
   renderer.setRenderTarget(rt);
   renderer.clear();
@@ -257,27 +377,48 @@ function draw(){
   g.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
   g.clearRect(0, 0, innerWidth, innerHeight);
   g.font = `${L.ch - 1}px "PP Neue Montreal", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  const n = RAMP.length, W = rt.width, Hp = rt.height, lv = new Map(), off = ((tick | 0) * 131) % 997;
-  for (let j = 0; j < L.rows; j++) for (let i = 0; i < L.cols; i++){
-    let cnt = 0, sum = 0;
+  const n = RAMP.length, Wp = rt.width, Hp = rt.height, C = L.cols, lv = new Map(), off = ((tick | 0) * 131) % 997;
+
+  /* 1. each cell: how much of it the horse covers, its depth, and its tone.
+     Tone follows the form: surfaces turned to the viewer (the core of each mass) are dense, surfaces turning
+     away towards the outline thin out, and the tops lit from above (croup, back, crest, the top of the
+     forearm) open up, which models the muscles. The far legs are drawn a step lighter than the near ones. */
+  for (let j = 0; j < L.rows; j++) for (let i = 0; i < C; i++){
+    let cnt = 0, sf = 0, sk = 0, sz = 0;
     for (let b = 0; b < SS; b++){
       const row = Hp - 1 - (j * SS + b);                    /* the read-back rows run bottom to top */
       for (let a = 0; a < SS; a++){
-        const o = (row * W + i * SS + a) * 4;
+        const o = (row * Wp + i * SS + a) * 4;
         if (buf[o + 3] === 0) continue;
-        cnt++; sum += (.3 * buf[o] + .59 * buf[o + 1] + .11 * buf[o + 2]) / 255;
+        cnt++; sf += buf[o]; sk += buf[o + 1]; sz += buf[o + 2];
       }
     }
+    const k = j * C + i;
+    cC[k] = cnt / (SS * SS);
     if (!cnt) continue;
-    const cov = cnt / (SS * SS);
+    const z = cZ[k] = (sz / cnt / 255 - .5) / .8;
+    const face = sf / cnt / 255, key = sk / cnt / 255;
+    let d = .14 + .86 * Math.pow(face, 1.1) * (1 - .5 * key * key);
+    if (z < 0) d *= .55;
+    cD[k] = d;
+  }
+  /* 2. set the characters; a cell right behind a nearer edge stays empty, so overlapping legs, the tail against
+     the quarters and a leg against the belly keep a clean line between them */
+  for (let j = 0; j < L.rows; j++) for (let i = 0; i < C; i++){
+    const k = j * C + i, cov = cC[k];
     if (cov < .25) continue;
-    /* AsciiEffect's mapping (bright = light character), plus a faint grain that drifts with the stride */
-    const r = rnd[j * L.cols + i + off] - .5;
-    /* MeshNormalMaterial only spans about 0.2 (facing down) to 0.8 (facing up) in brightness: stretch that span
-       over the whole ramp, so the back reads as lightly as the belly reads densely, and nothing inside goes blank */
-    const b = Math.min(1, Math.max(0, (sum / cnt - .2) / .62));
-    const ci = Math.max(1, Math.min(n - 1, 1 + Math.floor((1 - b) * (n - 1) + r * 1.6)));
-    const op = Math.round(cov * (.2 + .42 * ci / (n - 1)) * 40) / 40;
+    const z = cZ[k];
+    let cut = false;
+    for (let dj = -1; dj <= 1 && !cut; dj++) for (let di = -1; di <= 1; di++){
+      const jj = j + dj, ii = i + di;
+      if (jj < 0 || ii < 0 || jj >= L.rows || ii >= C) continue;
+      const nk = jj * C + ii;
+      if (cC[nk] >= .25 && cZ[nk] - z > GAP){ cut = true; break; }
+    }
+    if (cut) continue;
+    const r = rnd[k + off] - .5;                             /* a faint grain, drifting with the stride */
+    const ci = Math.max(1, Math.min(n - 1, 1 + Math.floor(cD[k] * (n - 1) + r * .9)));
+    const op = Math.round(cov * (.26 + .5 * ci / (n - 1)) * 40) / 40;
     let a = lv.get(op); if (!a) lv.set(op, a = []);
     a.push(RAMP[ci], L.bx + i * L.cw + L.cw / 2, L.by + j * L.ch + L.ch / 2);
   }
