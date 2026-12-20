@@ -107,15 +107,17 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
 /* 2.3 · statement + surf index: one page that scrolls naturally */
 #s-words{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none}
 #s-words::-webkit-scrollbar{display:none}
-#hero{position:relative;min-height:var(--H);display:flex;flex-direction:column;justify-content:flex-end;padding:calc(var(--u) * 6) 0 calc(var(--u) * 3)}
-#hero .cue{position:absolute;left:0;top:calc(var(--u) * 4);line-height:var(--u);opacity:.55}
-#stmt{margin-left:var(--m);width:var(--cwid);font:400 var(--fs-h,64px)/.96 var(--display);letter-spacing:-.025em}
+#surf{position:relative}
+/* one pinned frame: the statement rises to the top and stays there, the timeline runs underneath it */
+#surf .stick{position:sticky;top:0;height:var(--H);overflow:hidden}
+#surf .cue{position:absolute;left:0;top:calc(var(--u) * 4);line-height:var(--u);opacity:.55;z-index:3}
+#sheet{position:absolute;left:0;top:0;width:100%;height:var(--H);will-change:transform}
+#stmt{position:absolute;left:var(--m);top:calc(var(--u) * 4);width:var(--cwid);font:400 var(--fs-h,56px)/.96 var(--display);letter-spacing:-.025em}
 #stmt .l{display:block;white-space:nowrap;overflow:hidden;padding-bottom:.14em;margin-bottom:-.14em}
 #stmt .l>span{display:block;width:max-content;transform:translateY(110%)}
 #stmt .l:first-child{padding-left:calc(var(--cw) + var(--g))}
-#surf{position:relative}
-#surf .stick{position:sticky;top:0;height:var(--H);overflow:hidden}
-#surf .hd{position:absolute;left:0;top:calc(var(--u) * 4);line-height:var(--u);z-index:2}
+#tl{position:absolute;left:0;right:0;top:var(--st,50vh);bottom:0}
+#surf .hd{position:absolute;left:0;top:0;line-height:var(--u);z-index:2}
 #surf .hd .dim2{opacity:.45}
 #track{position:absolute;left:0;top:0;height:100%;will-change:transform}
 .si{position:absolute;left:0;top:0;margin:0}
@@ -135,7 +137,7 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
 #skip:hover{opacity:1}
 @media (max-width:820px){
  #stmt{text-indent:calc(var(--cw) + var(--g))}
- #hero .cue span,#sread{grid-column:3/-1;white-space:nowrap}
+ #surf .cue span,#sread{grid-column:3/-1;white-space:nowrap}
  #stmt .l,#stmt .l>span{display:inline;width:auto;white-space:normal;overflow:visible;padding:0;margin:0;transform:none}
  #stmt .l:first-child{padding-left:0}
 }
@@ -251,15 +253,17 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
 </section>
 
 <section id="s-words" class="stage dots" aria-label="Statement and Surf Index">
-  <div id="hero">
-    <div class="g5 cue"><span class="c5 end">Scroll ↓ Surf Index</span></div>
-    <h2 id="stmt"><span class="l"><span>A girl who tried so hard </span></span><span class="l"><span>to challenge the conventions </span></span><span class="l"><span>of Swiss Design, with knowledge </span></span><span class="l"><span>of the very principles </span></span><span class="l"><span>I sought to move beyond.</span></span></h2>
-  </div>
   <section id="surf" aria-label="Surf Index">
     <div class="stick">
-      <div class="g5 hd"><span>Surf Index</span><span id="scount" class="dim2"></span><span class="c5 end" id="sread" aria-live="off"></span></div>
-      <div id="track"><div id="ruler" aria-hidden="true"><div class="tk"></div></div></div>
-      <div id="now" aria-hidden="true"></div>
+      <div class="g5 cue"><span class="c5 end">Scroll ↓ Surf Index</span></div>
+      <div id="sheet">
+        <h2 id="stmt"><span class="l"><span>A girl who tried so hard </span></span><span class="l"><span>to challenge the conventions </span></span><span class="l"><span>of Swiss Design, with knowledge </span></span><span class="l"><span>of the very principles </span></span><span class="l"><span>I sought to move beyond.</span></span></h2>
+        <div id="tl">
+          <div class="g5 hd"><span>Surf Index</span><span id="scount" class="dim2"></span><span class="c5 end" id="sread" aria-live="off"></span></div>
+          <div id="track"><div id="ruler" aria-hidden="true"><div class="tk"></div></div></div>
+          <div id="now" aria-hidden="true"></div>
+        </div>
+      </div>
     </div>
   </section>
   <div id="end"><div class="g5 band"><span class="dim2" style="opacity:.45">End of the Surf Index</span><button id="skip" class="c5 end">Continue to the work →</button></div></div>
@@ -523,7 +527,7 @@ const SURF = [
   {date:'2026-01-09', w:22, r:'4/3',  y:.3,  title:'Nisi ut aliquip',   note:'Fragment 14', src:''}
 ];
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-const page = $('#s-words'), surf = $('#surf'), track = $('#track'), ruler = $('#ruler'), sread = $('#sread');
+const page = $('#s-words'), surf = $('#surf'), track = $('#track'), ruler = $('#ruler'), sread = $('#sread'), sheet = $('#sheet'), cue = $('#surf .cue');
 const lines = [...document.querySelectorAll('#stmt .l>span')];
 $('#scount').textContent = `(${String(SURF.length).padStart(2, '0')})`;
 SURF.forEach((s, i) => {
@@ -543,19 +547,26 @@ function dateX(d){
 }
 function fitHero(){
   const u = G.u, cont = G.cont * u, H = G.rows * u;
-  if (innerWidth <= 820){ root.style.setProperty('--fs-h', Math.floor(cont / 8.2) + 'px'); return; }
-  root.style.setProperty('--fs-h', '100px');
-  const ind = (G.cu + 1) * u;
-  const widest = Math.max(...lines.map((l, i) => l.getBoundingClientRect().width + (i ? 0 : ind)));
-  const byW = 100 * cont / widest, byH = (H - u * 9) / (lines.length * .96);
-  root.style.setProperty('--fs-h', Math.floor(Math.min(byW, byH)) + 'px');
+  if (innerWidth <= 820) root.style.setProperty('--fs-h', Math.floor(Math.min(cont / 11, H * .28 / 7)) + 'px');
+  else {
+    root.style.setProperty('--fs-h', '100px');
+    const ind = (G.cu + 1) * u;
+    const widest = Math.max(...lines.map((l, i) => l.getBoundingClientRect().width + (i ? 0 : ind)));
+    /* small enough that the statement and the timeline share one screen: about a third of the height */
+    const byW = 100 * cont / widest * .7, byH = H * .34 / (lines.length * .96);
+    root.style.setProperty('--fs-h', Math.floor(Math.min(byW, byH)) + 'px');
+  }
+  const sh = $('#stmt').offsetHeight;
+  T.st = snap(4 * u + sh) + 2 * u;                             /* where the timeline begins, under the pinned statement */
+  T.rise = Math.max(0, H - T.st);                              /* the statement starts at the foot of the screen (timeline just below it, out of view) and rises this far */
+  root.style.setProperty('--st', T.st + 'px');
 }
 function layoutSurf(){
-  const u = G.u, H = G.rows * u, vw = innerWidth, mob = vw <= 820;
+  const u = G.u, H = G.rows * u, vw = innerWidth, mob = vw <= 820, FH = H - T.st;
   T.mw = (mob ? 40 : 48) * u; T.x0 = 0;
   const first = SURF.reduce((a, b) => (b.d > a.d ? b : a));
   T.x0 = snap(G.mU * u - dateX(first.d));                     /* the newest fragment opens the timeline at the page margin */
-  const top = 7 * u, bottom = H - 8 * u, cap = 2 * u, avail = bottom - top - cap;
+  const top = 3 * u, bottom = FH - 7 * u, cap = 2 * u, avail = Math.max(6 * u, bottom - top - cap);
   let right = 0;
   SURF.slice().sort((a, b) => b.d - a.d).forEach(s => {
     const [rw, rh] = s.r.split('/').map(Number);
@@ -579,15 +590,19 @@ function layoutSurf(){
   }
   T.tw = Math.max(right, dateX(new Date(Math.floor(oldest / 12), oldest % 12, 1)) + 10 * u) + G.mU * u;
   track.style.width = ruler.style.width = T.tw + 'px';
-  surf.style.height = (H + Math.max(0, T.tw - vw)) + 'px';
+  T.dist = Math.max(0, T.tw - vw);
+  surf.style.height = (H + T.rise + T.dist) + 'px';
   T.cur = T.tgt = surfTarget(); paint();
 }
+/* scroll inside the pinned frame: first the statement rises (1:1 with the scroll), then the timeline travels sideways */
+function surfY(){ return page.scrollTop - surf.offsetTop; }
 function surfTarget(){
-  const dist = Math.max(0, T.tw - innerWidth), H = G.rows * G.u;
-  const p = Math.min(1, Math.max(0, (page.scrollTop - surf.offsetTop) / Math.max(1, surf.offsetHeight - H)));
-  return p * dist;
+  return Math.min(1, Math.max(0, (surfY() - T.rise) / Math.max(1, T.dist))) * T.dist;
 }
 function paint(){
+  const q = Math.min(1, Math.max(0, surfY() / Math.max(1, T.rise)));
+  sheet.style.transform = `translateY(${Math.round(T.rise * (1 - q))}px)`;
+  cue.style.opacity = .55 * (1 - q);
   track.style.transform = `translateX(${-T.cur}px)`;
   const x = T.cur + G.cx;
   const mm = Math.max(oldest, Math.min(newest, newest - Math.floor((x - T.x0) / T.mw)));
@@ -605,7 +620,7 @@ function surfLoop(){
 }
 /* a sideways swipe on a trackpad moves the timeline as well */
 page.addEventListener('wheel', e => {
-  if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && page.scrollTop >= surf.offsetTop - 2){ page.scrollTop += e.deltaX; e.preventDefault(); }
+  if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && surfY() >= T.rise - 2){ page.scrollTop += e.deltaX; e.preventDefault(); }
 }, {passive:false});
 function layoutPage(){ fitHero(); layoutSurf(); }
 function startWords(){
