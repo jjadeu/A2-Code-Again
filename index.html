@@ -124,11 +124,16 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
 .si .sm span{position:absolute;left:calc(var(--u) / 2);bottom:calc(var(--u) / 2);color:#fff;opacity:.85;line-height:var(--u)}
 .si figcaption{display:flex;justify-content:space-between;gap:var(--u);margin-top:calc(var(--u) / 2);line-height:var(--u);white-space:nowrap}
 .si figcaption b{font-weight:400;opacity:.45}
-#ruler{position:absolute;left:0;bottom:calc(var(--u) * 2);height:calc(var(--u) * 4)}
-#ruler .tk{position:absolute;left:0;right:0;top:calc(var(--u) * 1.4);height:calc(var(--u) * .6);opacity:.4;background:repeating-linear-gradient(to right,var(--ink) 0 1px,transparent 1px var(--u))}
-#ruler .mk{position:absolute;top:calc(var(--u) * .6);width:1px;height:calc(var(--u) * 1.4);background:var(--ink)}
-#ruler .ml{position:absolute;top:calc(var(--u) * 2.6);transform:translateX(-50%);line-height:var(--u);white-space:nowrap}
-#now{position:absolute;left:var(--cx);bottom:calc(var(--u) * 4);width:1px;height:calc(var(--u) * 3);background:var(--ink);z-index:2}
+/* the ruler lives inside the track, so ticks, month markers and labels share the images' coordinates and loop with them.
+   Every tick hangs from one baseline (--rb above the frame's bottom); the active line stands on the same baseline. */
+#tl{--rb:calc(var(--u) * 4);--tick:#c5c5c5;--t1:16px;--t2:25px;--t3:34px;--tn:72px;--rl:16px}
+#ruler{position:absolute;left:0;bottom:var(--rb);height:0}
+#ruler .tk{position:absolute;left:0;right:0;bottom:0;height:var(--t1);background:repeating-linear-gradient(to right,var(--tick) 0 1px,transparent 1px var(--u))}
+#ruler .tj{position:absolute;bottom:0;height:var(--t2);background:repeating-linear-gradient(to right,var(--tick) 0 1px,transparent 1px calc(var(--u) * 10))}
+#ruler .mk{position:absolute;bottom:0;width:1px;height:var(--t3);background:#a3a3a3}
+#ruler .ml{position:absolute;top:10px;transform:translateX(-50%);font-size:var(--rl);line-height:1;letter-spacing:.01em;white-space:nowrap}
+#now{position:absolute;left:var(--cx);bottom:var(--rb);width:1px;height:var(--tn);background:#000;z-index:2}
+@media (max-width:820px){ #tl{--t1:12px;--t2:19px;--t3:26px;--tn:56px;--rl:12px} }
 @media (max-width:820px){
  #surf .cue span,#sread{grid-column:3/-1;white-space:nowrap}
 }
@@ -523,7 +528,7 @@ SURF.forEach((s, i) => {
     <figcaption><span>${s.title}</span><b>${MONTHS[d.getMonth()].slice(0, 3)} ${d.getDate()}, ${d.getFullYear()}</b></figcaption>`;
   s.el = f; track.appendChild(f);
 });
-const T = {tw:0, P:1, cur:0, tgt:0, raf:0, items:[]};
+const T = {tw:0, P:1, cur:0, tgt:0, raf:0, items:[], marks:[{x:0, mi:0}]};
 function fitHero(){
   const u = G.u, H = G.rows * u;
   const sh = $('#stmt').offsetHeight;                          /* the size itself is fluid CSS: this only measures it */
@@ -532,13 +537,13 @@ function fitHero(){
   root.style.setProperty('--st', T.st + 'px');
 }
 /* fragments sit side by side, newest first, with one equal gap between them; each is centred in the image band.
-   The ruler follows the row: a marker where a new month begins, the month's name in the middle of its group.
+   The ruler follows the row: a tall marker where a new month begins, with the month's name centred under it.
    The index has no end: the row is repeated in identical copies one period (P) apart, and the scroll position
    is moved back by exactly P whenever it passes 2P, so the picture on screen never changes at the seam. */
 const LOOPS = 3;
 function layoutSurf(){
   const u = G.u, H = G.rows * u, vw = innerWidth, mob = vw <= 820, FH = H - T.st, m0 = G.mU * u;
-  const gap = 2 * u, top = 3 * u, bottom = FH - 8 * u, cap = 2 * u, avail = Math.max(6 * u, bottom - top - cap);
+  const nowH = mob ? 56 : 72, gap = 2 * u, top = 3 * u, bottom = FH - 6 * u - nowH, cap = 2 * u, avail = Math.max(6 * u, bottom - top - cap);
   let x = m0;
   T.items = SURF.slice().sort((a, b) => b.d - a.d);
   T.items.forEach(s => {
@@ -551,8 +556,9 @@ function layoutSurf(){
   T.P = x - m0;                                                /* one full row, its last gap included */
   const copies = LOOPS + Math.ceil(vw / T.P) + 1;
   track.querySelectorAll('.si.copy').forEach(n => n.remove());
-  ruler.querySelectorAll('.mk,.ml').forEach(n => n.remove());
-  let prev = null, marks = '';
+  ruler.querySelectorAll('.mk,.ml,.tj').forEach(n => n.remove());
+  T.marks = [];
+  let marks = "";
   for (let k = 0; k < copies; k++){
     const off = k * T.P;
     T.items.forEach(s => {
@@ -561,17 +567,16 @@ function layoutSurf(){
       Object.assign(el.style, {transform:`translate(${s.x + off}px,${s.y}px)`, width:s.pw + 'px'});
       el.firstElementChild.style.height = s.ph + 'px';
     });
-    const groups = [];
+    /* one month marker where each month begins (in the gap before its first fragment), its name centred under it;
+       the major ticks count every tenth unit from the copy's first marker, so the rhythm repeats exactly with the loop */
+    marks += `<i class="tj" style="left:${m0 + off - gap / 2}px;width:${T.P}px"></i>`;
+    let last = -1;
     T.items.forEach(s => {
-      const g = groups[groups.length - 1];
-      if (g && g.mi === s.mi) g.end = s.x + s.pw + off; else groups.push({mi:s.mi, start:s.x + off, end:s.x + s.pw + off});
-    });
-    groups.forEach(g => {
-      const y = Math.floor(g.mi / 12), mo = g.mi % 12;
-      const lab = (!prev || Math.floor(prev.mi / 12) !== y) ? `${MONTHS[mo]} ${y}` : MONTHS[mo];
-      if (prev) marks += `<i class="mk" style="left:${g.start - gap / 2}px"></i>`;
-      marks += `<span class="ml cap" style="left:${snap((g.start + g.end) / 2)}px">${lab}</span>`;
-      prev = g;
+      if (s.mi === last) return;
+      last = s.mi;
+      const mx = s.x + off - gap / 2;
+      if (!k) T.marks.push({x:mx, mi:s.mi});
+      marks += `<i class="mk" style="left:${mx}px"></i><span class="ml cap" style="left:${mx}px">${MONTHS[s.mi % 12]}</span>`;
     });
   }
   ruler.insertAdjacentHTML('beforeend', marks);
@@ -591,8 +596,9 @@ function paint(){
   sheet.style.transform = `translateY(${Math.round(T.rise * (1 - q))}px)`;
   cue.style.opacity = .55 * (1 - q);
   track.style.transform = `translateX(${-T.cur}px)`;
-  const m0 = G.mU * G.u, x = m0 + ((T.cur + G.cx - m0) % T.P + T.P) % T.P;
-  const it = T.items.find(s => x < s.x + s.pw + G.u) || T.items[0], mm = it.mi;
+  const o = G.mU * G.u - G.u, x = o + ((T.cur + G.cx - o) % T.P + T.P) % T.P;
+  let mm = T.marks[0].mi;
+  for (const k of T.marks){ if (k.x <= x) mm = k.mi; else break; }
   const txt = `${MONTHS[mm % 12]} ${Math.floor(mm / 12)}`;
   if (sread.textContent !== txt) sread.textContent = txt;
 }
