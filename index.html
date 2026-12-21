@@ -174,8 +174,19 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
 #index .t{flex:1;overflow:hidden;text-overflow:ellipsis}
 .hr{position:absolute;left:var(--c3);width:calc(var(--cw) * 3 + var(--g) * 2);top:calc(var(--u) * 8);bottom:0;overflow:auto;scrollbar-width:none}
 .hr::-webkit-scrollbar{display:none}
+/* where the pane cuts its content off (top and bottom), the cut is soft: the content fades out over a few intervals and
+   a blurred band lies over the fade, strongest at the edge */
+.hr{--soft:calc(var(--u) * 4);-webkit-mask:linear-gradient(transparent,#000 var(--soft),#000 calc(100% - var(--soft)),transparent);mask:linear-gradient(transparent,#000 var(--soft),#000 calc(100% - var(--soft)),transparent)}
+.hr::before,.hr::after{content:"";display:block;position:sticky;z-index:5;height:var(--soft);pointer-events:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.hr::before{top:0;margin-bottom:calc(var(--soft) * -1);-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)}
+.hr::after{bottom:0;margin-top:calc(var(--soft) * -1);-webkit-mask:linear-gradient(transparent,#000);mask:linear-gradient(transparent,#000)}
 .g3{display:grid;grid-template-columns:repeat(3,var(--cw));column-gap:var(--g)}
-.stack{margin-top:calc(var(--u) * 8);display:grid;row-gap:calc(var(--u) * 8)}
+/* a project's composition: the script (compose) places every image on the dot grid, in intervals of u */
+.comp{position:relative;margin-top:calc(var(--u) * 8);height:calc(var(--ch, 0) * var(--u));isolation:isolate}
+.comp .ph{position:absolute;left:calc(var(--x) * var(--u));top:calc(var(--y) * var(--u));width:calc(var(--w) * var(--u));height:calc(var(--h) * var(--u));aspect-ratio:auto}
+.comp .ph.pre{opacity:0!important}
+/* each image carries its number above its top edge, in the gap the composition keeps below the image above (GY) */
+.comp .ph>.pn{position:absolute;left:0;bottom:100%;margin-bottom:calc(var(--u) / 2);line-height:var(--u);white-space:nowrap;color:rgba(var(--lt),.45);opacity:1}
 .ph{position:relative;width:100%;aspect-ratio:var(--r);background:var(--blue)}
 @supports (height:round(down,10px,3px)){.ph{aspect-ratio:auto;height:round(down,calc((var(--cw) * 3 + var(--g) * 2) / (var(--r))),var(--u))}}
 .ph span{position:absolute;left:var(--u);bottom:var(--u);color:#fff;opacity:.85}
@@ -198,6 +209,38 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
 
 /* 2.4 · Surf Index viewer: the item's images on the left (columns 1–2), on the right (columns 3–5) the
    archive's own detail panel (.pd, .pend, .ph and the .iv heading), set dark on white through --lt / --hl */
+/* 4 · experience: one row per piece, on the five columns: title | text | the work itself (columns 3–4) | information.
+   Light ground like the viewer; the list scrolls under the navigation with the same soft cut as the archive pane */
+#s-exp{--lt:11,11,11;--hl:rgba(11,11,11,.14)}
+#s-exp .xs{position:absolute;left:0;right:0;top:calc(var(--u) * 3);bottom:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;--soft:calc(var(--u) * 3);-webkit-mask:linear-gradient(transparent,#000 var(--soft),#000 calc(100% - var(--soft)),transparent);mask:linear-gradient(transparent,#000 var(--soft),#000 calc(100% - var(--soft)),transparent)}
+#s-exp .xs::-webkit-scrollbar{display:none}
+.xhd{margin-top:calc(var(--u) * 5);line-height:var(--u)}
+#xl{list-style:none;margin-top:calc(var(--u) * 4)}
+.xr{padding:var(--u) 0 calc(var(--u) * 8);box-shadow:inset 0 1px var(--hl);line-height:var(--u);align-items:start}
+.xt{display:grid}
+.xd{display:grid;row-gap:var(--u);padding-right:var(--u)}
+.xm{grid-column:3/span 2}
+/* the work: its images take turns in one frame (16:10, on whole rows), never cropped; a click steps to the next */
+.xf{position:relative;width:100%;height:calc((var(--cw) * 2 + var(--g)) / 1.6);cursor:pointer}
+@supports (height:round(down,10px,3px)){.xf{height:round(down,calc((var(--cw) * 2 + var(--g)) / 1.6),var(--u))}}
+.xf img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 1.2s var(--e)}
+.xf img.on{opacity:1}
+.xc{display:flex;justify-content:space-between;margin-top:calc(var(--u) / 2)}
+.xi{grid-column:5;display:grid;grid-template-columns:auto 1fr;column-gap:var(--u);box-shadow:inset 0 1px var(--hl)}
+.xi dt,.xi dd{min-height:calc(var(--u) * 2);padding:calc(var(--u) / 2) 0 calc(var(--u) / 2 - 1px);border-bottom:1px solid var(--hl);margin:0}
+.xi dt{color:rgba(var(--lt),.45)}
+@media (max-width:820px){
+ .xr{row-gap:calc(var(--u) * 2)}
+ .xr>*{grid-column:1/-1!important}
+ .xf{height:auto;aspect-ratio:1.6}
+}
+.xc .xgo{opacity:1}
+/* a live piece (live:) opens full screen, running in its own page; "Close" sits where the wordmark is, as in the viewer */
+#xp{position:fixed;inset:0;z-index:85;background:var(--paper);visibility:hidden;opacity:0}
+#xp.on{visibility:visible;opacity:1}
+#xp iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+#xp .vx{position:fixed;left:var(--m);top:var(--u);z-index:2;line-height:var(--u);color:var(--ink);opacity:.55;transition:opacity .2s;white-space:nowrap}
+#xp .vx:hover{opacity:1}
 #viewer{position:fixed;inset:0;z-index:80;background:#fff;color:var(--ink);--lt:11,11,11;--hl:rgba(11,11,11,.14);--vl:calc(var(--c3) - var(--g));visibility:hidden;opacity:0}
 #viewer.on{visibility:visible;opacity:1}
 #viewer .vbar{position:absolute;left:calc(var(--vl) + var(--g) + var(--u) * 2);right:var(--m);top:var(--u);z-index:3;display:flex;justify-content:flex-end;line-height:var(--u)}
@@ -216,7 +259,10 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
 .vf .ph img,.vf .ph video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
 .vf figcaption{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:var(--w)}
 .vd{position:absolute;left:var(--vl);top:0;bottom:0;width:1px;background:var(--hl)}
-.vi{position:absolute;left:var(--vl);right:0;top:0;bottom:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:calc(var(--u) * 8) var(--m) 0 calc(var(--g) + var(--u) * 2)}
+.vi{position:absolute;left:var(--vl);right:0;top:0;bottom:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:calc(var(--u) * 8) var(--m) 0 calc(var(--g) + var(--u) * 2);display:flex;flex-direction:column}
+/* the information stands in the middle of the screen: two springs share the free height (none when it overflows) */
+.vi::before,.vi::after{content:"";flex:1 0 0}
+.vi>*{flex:none}
 .vh{display:flex;gap:var(--u);line-height:var(--u);margin-bottom:calc(var(--u) * 2)}
 #viewer .g3{grid-template-columns:1fr}
 #viewer .pd{margin-top:calc(var(--u) * 4)}
@@ -243,7 +289,10 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
  #index{margin-top:calc(var(--u) * 4)}
  #index button{grid-template-columns:1fr auto}
  #index .c{display:none}
- .hr{overflow:visible}
+ .hr{overflow:visible;-webkit-mask:none;mask:none}
+ .hr::before,.hr::after{display:none}
+ /* on a phone the archive scrolls under the bar: the same soft cut just below the bar */
+ body[data-s=s-work] #bar.dots::after{content:"";position:absolute;left:0;right:0;top:100%;height:calc(var(--u) * 3);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)}
  .g3{grid-template-columns:1fr}
  .pd .tx,.pd dl,.iv .tx,.iv ul{grid-column:1/-1}
  .pd dl,.iv ul{margin-top:calc(var(--u) * 2)}
@@ -253,7 +302,8 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
  #viewer .vbar{position:fixed;left:0;right:0;top:0;padding:var(--u) var(--m) 0;height:calc(var(--u) * 3);background:#fff}
  .vg{position:relative;width:auto;margin-top:calc(var(--u) * 5);padding-top:0;padding-bottom:0}
  .vd{position:static;display:block;width:var(--cwid);height:1px;margin:calc(var(--u) * 3) 0 0 var(--m)}
- .vi{position:static;overflow:visible;padding:calc(var(--u) * 3) var(--m) 0}
+ .vi{position:static;overflow:visible;padding:calc(var(--u) * 3) var(--m) 0;display:block}
+ .vi::before,.vi::after{display:none}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
@@ -264,7 +314,7 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
 <nav id="bar" class="g5 dots" aria-label="Main">
   <button class="b1 on" data-go="intro">jaygerspencer</button>
   <button class="b3" data-go="work">works</button>
-  <span class="b4 off" aria-disabled="true">experience</span>
+  <button class="b4" data-go="exp">experience</button>
   <span class="b5 off" aria-disabled="true">contact</span>
 </nav>
 
@@ -300,7 +350,7 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
   <section id="surf" aria-label="Surf Index">
     <div class="stick">
       <div id="sheet">
-        <h2 id="stmt">A girl who tried so hard to challenge the conventions of Swiss Design, with knowledge of the very principles I sought to move beyond.</h2>
+        <h2 id="stmt">A girl who will one day challenge the conventions of Swiss Design, with a deep knowledge of the very principles she will move beyond.</h2>
         <div id="tl">
           <div class="g5 hd"><span>Surf Index</span><span id="scount" class="dim2"></span><span class="c5 end" id="sread" aria-live="off"></span></div>
           <div id="track"><div id="ruler" aria-hidden="true"><div class="tks"></div></div></div>
@@ -322,6 +372,14 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
   </div>
 </section>
 
+<section id="s-exp" class="stage dots" aria-label="Experience">
+  <div class="xs">
+    <div class="g5 xhd"><span>Experience</span><span id="xcount" class="dim"></span></div>
+    <ol id="xl"></ol>
+  </div>
+</section>
+
+<div id="xp" role="dialog" aria-modal="true" aria-label="Live experience" aria-hidden="true"><button class="vx">Close</button></div>
 <div id="viewer" role="dialog" aria-modal="true" aria-label="Surf Index item" aria-hidden="true">
   <div class="vbar"><button class="vx">Close</button></div>
   <div class="vg"></div>
@@ -400,6 +458,22 @@ function fade(els, show, o = {}){
     return settle(a).then(a => show ? a : gone(el, a));
   }));
 }
+/* the images of a project: they do not rise a full line like text, they drift a short way (two dot intervals) while
+   fading, one after another in reading order (top to bottom, then left to right), so a composition assembles rather
+   than appearing at once; leaving, they sink one interval and fade, faster and closer together */
+const reading = els => els.slice().sort((a, b) => a.offsetTop - b.offsetTop || a.offsetLeft - b.offsetLeft);
+function drift(els, show, o = {}){
+  els = reading(els.filter(el => el && (show || !('gone' in el.dataset))));
+  const u = G.u, gap = o.gap ?? (show ? 110 : 40);
+  return Promise.all(els.map((el, i) => {
+    el.getAnimations().forEach(a => { if (a.id === 'drift' || a.id === 'fall' || a.id === 'rise') a.cancel(); });
+    if (show){ restore(el); el.classList.remove('pre'); }
+    const off = {opacity:0, transform:`translateY(${(show ? 2 : 1) * u}px)`}, on = {transform:'none'};
+    const a = el.animate(show ? [off, on] : [on, off], {duration: M ? 1 : o.duration || (show ? 1100 : 420), delay: M ? 0 : (o.delay || 0) + i * gap,
+      easing: show ? MO.easeIn : MO.easeOut, fill: show ? 'backwards' : 'forwards'});
+    a.id = 'drift'; return settle(a).then(a => show ? a : gone(el, a));
+  }));
+}
 /* text that is replaced in place: the current piece falls, is removed, and only then the newest wanted value rises.
    Values asked for while a change is running are not queued one by one: the latest one wins */
 function swapper(box, make, o = {}){
@@ -445,7 +519,7 @@ const snap = n => Math.round(n / G.u) * G.u;
 
 /* ---------- global navigation + the archive's project information row ---------- */
 const bar = $('#bar'), metaCells = [...$('#meta').children];
-const navIntro = bar.querySelector('[data-go=intro]'), navWork = bar.querySelector('[data-go=work]');
+const navIntro = bar.querySelector('[data-go=intro]'), navWork = bar.querySelector('[data-go=work]'), navExp = bar.querySelector('[data-go=exp]');
 /* each cell of the information row swaps its content with the shared fall-then-rise, one beat after its neighbour */
 const cellSet = metaCells.map((c, i) => swapper(c, h => { const n = document.createElement('div'); n.innerHTML = h; return n; }, {delay:i * MO.gap}));
 function setCells(html, now){ html.forEach((h, i) => (now ? cellSet[i].now : cellSet[i])(h)); }
@@ -462,8 +536,8 @@ function show(id){
   });
   stage = id;
   document.body.dataset.s = id;
-  navIntro.classList.toggle('on', id !== 's-work'); navWork.classList.toggle('on', id === 's-work');
-  navIntro.toggleAttribute('aria-current', id !== 's-work'); navWork.toggleAttribute('aria-current', id === 's-work');
+  const own = {'s-work':navWork, 's-exp':navExp}[id] || navIntro;   /* the button of the section on screen */
+  [navIntro, navWork, navExp].forEach(b => { b.classList.toggle('on', b === own); b.toggleAttribute('aria-current', b === own); });
   if (id === 's-work') barWork();
   if (id === 's-words' && !T.raf) T.raf = requestAnimationFrame(surfLoop);
 }
@@ -566,7 +640,7 @@ field.addEventListener('keydown', e => {
 const GROUND = 450;
 let navTok = 0;
 function parts(id){
-  const t = [], r = [];
+  const t = [], r = [], d = [];   /* d: images that drift (see drift) */
   if (id === 's-map'){
     t.push($('#q'), ...all('#plot .lab'));
     if (cur.classList.contains('on')) t.push(...all('#cmt span'));
@@ -579,16 +653,20 @@ function parts(id){
     t.push(...all('#stmt .w, #surf .hd > *').filter(seen), ...all(HOVER.matches ? '.si:hover figcaption' : '.si figcaption').filter(seen));
     r.push(...all('.si .sm, #ruler').filter(seen));
   } else if (id === 's-work'){
-    t.push(...all('#meta .c > div, .hab > p, #index li, #pane .ph, #pane .pd, #pane .pend').filter(seen));
+    t.push(...all('#meta .c > div, .hab > p, #index li, #pane .pd, #pane .pend').filter(seen));
+    d.push(...all('#pane .ph').filter(seen));
+  } else if (id === 's-exp'){
+    t.push(...all('#s-exp .xhd > *, #s-exp .xt > *, #s-exp .xd p, #s-exp .xc > *, #s-exp .xi dt, #s-exp .xi dd').filter(seen));
+    r.push(...all('#s-exp .xf').filter(seen));
   }
-  return {t: inner(t), r};
+  return {t: inner(t), r, d};
 }
 /* a section moves the text a swapper holds, never the swapper's box: two movements of the same text, one inside the
    other, would add up */
 const inner = els => els.flatMap(el => el && 'swap' in el.dataset ? [...el.children] : [el]);
 function leave(id){
   const p = parts(id);
-  return Promise.all([fall(p.t), fade(p.r, false), id === 's-intro' ? kExit() : null]);   /* the reel leaves by its own roll */
+  return Promise.all([fall(p.t), fade(p.r, false), drift(p.d, false), id === 's-intro' ? kExit() : null]);   /* the reel leaves by its own roll */
 }
 /* d: how long the text waits below its line before it rises (the archive's ground fading in first) */
 function enter(id, d = 0){
@@ -597,6 +675,9 @@ function enter(id, d = 0){
   rise(words, {gap:MO.gap, delay:d + 200});               /* the statement keeps its word-by-word domino */
   rise(rest, {delay:d + (words.length ? 200 + words.length * MO.gap * .5 : 0)});
   fade(p.r, true, {delay:d});
+  drift(p.d, true, {delay:d + 250});
+  if (id === 's-exp') xTimer();                           /* the frames start taking turns */
+  if (id === 's-work') watchComp();                      /* the images below the fold wait to be scrolled to */
 }
 async function go(to, prep){
   const tok = ++navTok, from = stage, next = $('#' + to);
@@ -715,83 +796,81 @@ $('#s-intro').addEventListener('click', () => { if (!skipI){ skipI = true; wake 
    Works shows every media item. The Surf Index has one entry per project: media[0] on the timeline, all of the
    media in the viewer that opens on a click. */
 const box = (...rs) => rs.map(r => ({src:'', r}));
-const P = [
+/* a project with video leads with it: videos move to the front, everything else keeps its order */
+const isVideo = m => /\.mp4($|[?#])/i.test(m.src);
+const videoFirst = ms => [...ms.filter(isVideo), ...ms.filter(m => !isVideo(m))];
+const ALL = [
   {title:'Asian Online Debate Championship', type:'Visual Identity', year:'2024', role:'Concept, Art Direction, Design', client:'AODC', credits:'', text:"Visual identity and a series of social media posts for an organization that runs major international debate championships.", media:[
-    {src:'assets/works/001/01.jpg', r:'5000/1851'},
-    {src:'assets/works/001/02.jpg', r:'4000/4000'},
-    {src:'assets/works/001/03.jpg', r:'3000/3357'},
-    {src:'assets/works/001/04.jpg', r:'4000/4000'},
-    {src:'assets/works/001/05.jpg', r:'4000/4000'},
-    {src:'assets/works/001/06.jpg', r:'4000/4000'},
-    {src:'assets/works/001/07.jpg', r:'3054/3128'},
-    {src:'assets/works/001/08.jpg', r:'5000/1902'},
-    {src:'assets/works/001/09.jpg', r:'4000/4000'},
-    {src:'assets/works/001/10.jpg', r:'3200/4000'},
+    {src:'assets/works/001/01.jpg', r:'4000/1522'},
+    {src:'assets/works/001/02.png', r:'1523/1523'},
+    {src:'assets/works/001/03.jpg', r:'1523/1523'},
+    {src:'assets/works/001/04.png', r:'1523/1523'},
+    {src:'assets/works/001/05.jpg', r:'1523/1523'},
+    {src:'assets/works/001/06.png', r:'1523/1523'},
+    {src:'assets/works/001/07.jpg', r:'5000/1851'},
+    {src:'assets/works/001/08.jpg', r:'4000/4000'},
+    {src:'assets/works/001/09.jpg', r:'3000/3357'},
+    {src:'assets/works/001/10.jpg', r:'4000/4000'},
     {src:'assets/works/001/11.jpg', r:'4000/4000'},
     {src:'assets/works/001/12.jpg', r:'4000/4000'},
-    {src:'assets/works/001/13.jpg', r:'4000/4000'},
-    {src:'assets/works/001/14.jpg', r:'4000/4000'},
+    {src:'assets/works/001/13.jpg', r:'3054/3128'},
+    {src:'assets/works/001/14.jpg', r:'5000/1902'},
     {src:'assets/works/001/15.jpg', r:'4000/4000'},
-    {src:'assets/works/001/16.jpg', r:'4000/1522'},
-    {src:'assets/works/001/17.png', r:'1523/1523'},
-    {src:'assets/works/001/18.jpg', r:'1523/1523'},
-    {src:'assets/works/001/19.png', r:'1523/1523'},
-    {src:'assets/works/001/20.jpg', r:'1523/1523'},
-    {src:'assets/works/001/21.png', r:'1523/1523'}]},
+    {src:'assets/works/001/16.jpg', r:'3200/4000'},
+    {src:'assets/works/001/17.jpg', r:'4000/4000'},
+    {src:'assets/works/001/18.jpg', r:'4000/4000'},
+    {src:'assets/works/001/19.jpg', r:'4000/4000'},
+    {src:'assets/works/001/20.jpg', r:'4000/4000'},
+    {src:'assets/works/001/21.jpg', r:'4000/4000'}]},
   {title:'X-Ares Pro', type:'Branding', year:'2024', role:'Concept, Art Direction, Design', client:'Công ty TNHH và Dịch vụ Bình Minh', credits:'', text:"Brand identity for a pickleball sports brand.", media:[
-    {src:'assets/works/002/01.jpg', r:'1414/1822'},
-    {src:'assets/works/002/02.png', r:'8334/8334'},
-    {src:'assets/works/002/03.jpg', r:'576/3629'}]},
+    {src:'assets/works/002/01.png', r:'1340/438'},
+    {src:'assets/works/002/02.jpg', r:'1414/1822'}]},
   {title:'Illustration Practice', type:'Illustration', year:'2025', role:'Concept, Art Direction, Design', client:'Practice', credits:'', text:"Outside of coursework, I practise by working across different design styles.", media:[
-    {src:'assets/works/003/01.png', r:'1081/1351'},
-    {src:'assets/works/003/02.png', r:'1081/1351'},
-    {src:'assets/works/003/03.png', r:'3001/3664'},
-    {src:'assets/works/003/04.png', r:'1948/1828'},
-    {src:'assets/works/003/05.jpg', r:'3000/1800'},
+    {src:'assets/works/003/01.jpg', r:'4256/2832'},
+    {src:'assets/works/003/02.png', r:'1948/1828', near:true},
+    {src:'assets/works/003/03.png', r:'1081/1351'},
+    {src:'assets/works/003/04.png', r:'1081/1351', near:true},
+    {src:'assets/works/003/05.png', r:'3001/3664', big:true, side:'r'},
     {src:'assets/works/003/06.jpg', r:'3000/1800'},
-    {src:'assets/works/003/07.png', r:'1441/865'},
-    {src:'assets/works/003/08.jpg', r:'4256/2832'},
+    {src:'assets/works/003/07.jpg', r:'3000/1800'},
+    {src:'assets/works/003/08.png', r:'1441/865'},
     {src:'assets/works/003/09.jpg', r:'4928/3264'}]},
-  {title:'Tedx CLC', type:'Visual Identity', year:'2025', role:'Concept, Art Direction, Design', client:'THPT Chuyên Lào Cai', credits:'', text:"Media and communications design for the TEDx event at Lào Cai Specialised High School.", media:[
-    {src:'assets/works/004/01.jpg', r:'8229/3123'},
-    {src:'assets/works/004/02.jpg', r:'2160/2160'},
+  {title:'TEDx CLC', type:'Visual Identity', year:'2025', role:'Concept, Art Direction, Design', client:'THPT Chuyên Lào Cai', credits:'', text:"Media and communications design for the TEDx event at Lào Cai Specialised High School.", media:[
+    {src:'assets/works/004/01.jpg', r:'2160/2160'},
+    {src:'assets/works/004/02.jpg', r:'8229/3123'},
     {src:'assets/works/004/03.png', r:'2161/2161'},
     {src:'assets/works/004/04.jpg', r:'2761/2773'}]},
   {title:'Enactragon', type:'Visual Identity', year:'2025', role:'Concept, Art Direction, Design', client:'Enactus', credits:'', text:"Visual design for RMIT's Enactus club at Club Day.", media:[
-    {src:'assets/works/005/01.png', r:'8415/3194'},
-    {src:'assets/works/005/02.jpg', r:'2160/2160'},
-    {src:'assets/works/005/03.png', r:'2161/2161'},
-    {src:'assets/works/005/04.jpg', r:'2387/2386'}]},
+    {src:'assets/works/005/01.jpg', r:'2160/2160'},
+    {src:'assets/works/005/02.png', r:'8415/3194'},
+    {src:'assets/works/005/03.png', r:'2161/2161'}]},
   {title:'Drawing Practice', type:'Illustration', year:'2023 - 2026', role:'Concept, Art Direction, Draw', client:'Practice', credits:'', text:"I previously studied at the Hanoi University of Architecture and took drawing classes there, which built a solid foundation in drawing and painting.", media:[
     {src:'assets/works/006/01.jpg', r:'2560/1440'},
     {src:'assets/works/006/02.jpg', r:'2560/1440'},
     {src:'assets/works/006/03.jpg', r:'2560/1440'}]},
   {title:'Money dips, integrity hits', type:'3D', year:'2025', role:'Concept, Art Direction, Model', client:'Academic Project', credits:'', text:"A 3D project for a university course. I work well with spatial imagination and form, which is why I enjoy 3D.", media:[
-    {src:'assets/works/007/01.jpg', r:'1920/1920'},
-    {src:'assets/works/007/02.mp4', r:'2000/2000'}]},
+    {src:'assets/works/007/01.mp4', r:'2000/2000'},
+    {src:'assets/works/007/02.jpg', r:'1920/1920'}]},
   {title:'How To Matcha', type:'Web Prototype', year:'2026', role:'Concept, Art Direction, Execution, Project management', client:'Academic Project', credits:'Leader', text:"An interaction prototype built in Figma, presenting step-by-step instructions for making matcha.", media:[
-    {src:'assets/works/008/01.jpg', r:'2560/1440'},
-    {src:'assets/works/008/02.mp4', r:'1920/1080'},
-    {src:'assets/works/008/03.jpg', r:'1595/1134'},
-    {src:'assets/works/008/04.jpg', r:'1597/1132'},
-    {src:'assets/works/008/05.jpg', r:'1597/1126'},
-    {src:'assets/works/008/06.jpg', r:'1594/1129'}]},
+    {src:'assets/works/008/01.mp4', r:'1008/720'},
+    {src:'assets/works/008/02.jpg', r:'1595/1134'},
+    {src:'assets/works/008/03.jpg', r:'1597/1132'},
+    {src:'assets/works/008/04.jpg', r:'1597/1126'},
+    {src:'assets/works/008/05.jpg', r:'1594/1129'}]},
   {title:'We The People', type:'Web Prototype', year:'2026', role:'Research, Concept, Art Direction, Execution, Project management', client:'Academic Project', credits:'Leader', text:"A web prototype built in Figma, imagining a charity website for an event supporting people affected by the war in Gaza.", media:[
-    {src:'assets/works/009/01.png', r:'4069/4070'},
-    {src:'assets/works/009/02.mp4', r:'1440/1024'},
-    {src:'assets/works/009/03.png', r:'3065/4335'}]},
+    {src:'assets/works/009/01.mp4', r:'1440/1024'},
+    {src:'assets/works/009/02.png', r:'3065/4335'}]},
   {title:'một cơn ngẫu nhĩ', type:'Visual Identity', year:'2026', role:'Concept, Art Direction, Design', client:'Giai Nguyên', credits:'', text:"Brand identity for a small class, shaped strongly by the personality of its teacher.", media:[
     {src:'assets/works/010/01.png', r:'2810/1070'},
     {src:'assets/works/010/02.png', r:'2161/2161'}]},
   {title:'Thiên Địa Nhân', type:'Illustration', year:'2026', role:'Concept, Art Direction, Design', client:'Giai Nguyên', credits:'', text:"A series of 12 illustrations of Vietnamese deities.", media:[
-    {src:'assets/works/011/01.jpg', r:'7200/4800'},
-    {src:'assets/works/011/02.jpg', r:'7500/5000'}]},
+    {src:'assets/works/011/01.jpg', r:'7200/4800'}]},
   {title:'Lazada Advertising Video', type:'Video Editing', year:'2026', role:'Editor', client:'Lazada', credits:'Editor, Video Filming Supporter', text:"A video series advertising products sold on Lazada.", media:[
     {src:'assets/works/012/01.mp4', r:'1728/3072'},
     {src:'assets/works/012/02.mp4', r:'1728/3072'},
     {src:'assets/works/012/03.mp4', r:'1728/3072'},
-    {src:'assets/works/012/04.mp4', r:'1728/3072'}]},
-  {title:'Palimpsest', type:'Generative Art', year:'2026', role:'Research, Concept, Art Direction, Coder', client:'Academic Project', credits:'Leader', text:"A generative art piece about women's rights. Each act of resistance is represented as a brushstroke. Even when later strokes cover earlier ones, they remain part of the painting, since all strokes move toward the same outcome.", media:[
+    {src:'assets/works/012/04.mp4', r:'1728/3072', big:true}]},
+  {title:'Palimpsest', type:'Generative Art', exp:true, live:'exp/palimpsest/index.html', year:'2026', role:'Research, Concept, Art Direction, Coder', client:'Academic Project', credits:'Leader', text:"A generative art piece about women's rights. Each act of resistance is represented as a brushstroke. Even when later strokes cover earlier ones, they remain part of the painting, since all strokes move toward the same outcome.", media:[
     {src:'assets/works/013/01.jpg', r:'2592/3488'},
     {src:'assets/works/013/02.jpg', r:'2592/3488'},
     {src:'assets/works/013/03.jpg', r:'4000/2500'},
@@ -799,7 +878,9 @@ const P = [
     {src:'assets/works/013/05.jpg', r:'4000/2500'},
     {src:'assets/works/013/06.jpg', r:'4000/2500'},
     {src:'assets/works/013/07.jpg', r:'4000/2500'}]}
-].map((p, i) => ({...p, n:String(i + 1).padStart(3, '0'), media:p.media.length ? p.media : box('4/5')}));
+].map((p, i) => ({...p, n:String(i + 1).padStart(3, '0'), media:videoFirst(p.media.length ? p.media : box('4/5'))}));
+/* exp:true moves a piece out of Works into Experience (EXP, numbered E01…); the Surf Index keeps both */
+const P = ALL.filter(p => !p.exp), EXP = ALL.filter(p => p.exp).map((p, i) => ({...p, n:'E' + String(i + 1).padStart(2, '0')}));
 /* the information rows of a project, the same in Works and in the Surf Index viewer */
 const infoRows = p => [['Type', p.type], ['Year', p.year], ['Role', p.role], ['Client', p.client], ...(p.credits ? [['Credits', p.credits]] : [])];
 /* one media item: the image or video, or nothing (its box then shows the placeholder) */
@@ -817,7 +898,7 @@ const viAttr = t => VI.test(t) ? ' lang="vi"' : '';
    readout and the captions name years.
    w  the thumbnail's width in dot units, from its ratio (wider images get a wider slot) */
 const endYear = y => +String(y).match(/\d{4}/g).pop();
-const SURF = P.map((p, i) => ({p, i, yr:endYear(p.year)}))
+const SURF = [...P, ...EXP].map((p, i) => ({p, i, yr:endYear(p.year)}))
   .sort((a, b) => b.yr - a.yr || (a.p.date && b.p.date ? b.p.date.localeCompare(a.p.date) : a.i - b.i))
   .map(({p, yr}) => {
     const m = p.media[0], [rw, rh] = m.r.split('/').map(Number);
@@ -1092,22 +1173,135 @@ const detailHTML = (text, rows, id) => `<div class="g3 pd"${id ? ` id="${id}"` :
     ${text && text.length ? `<div class="tx">${text.map(t => `<p>${t}</p>`).join('')}</div>` : ''}
     <dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
   </div>`;
-const pendHTML = (top, next) => `<div class="pend"><button data-top>${top}</button><button data-go="1">${next}</button></div>`;
+const pendHTML = (top, next) => `<div class="pend">${top ? `<button data-top>${top}</button>` : '<span></span>'}<button data-go="1">${next}</button></div>`;
+/* ---------- 3.1 · a project's images as one composition ----------
+   Not a gallery: each project's media are arranged as a spread. The first image leads and is the largest (a video,
+   when the project has one, always comes first: see P); the rest follow in small groups, each read from the images'
+   own proportions: a single image set off to one side or indented, a large and a small one hanging at different
+   heights, or (on a wide screen) a cluster of one medium and two small.
+   Which group comes next, how wide each image is, which side it takes and how much air separates the groups are drawn
+   from a sequence seeded by the project's number, so every project has its own arrangement and keeps it on every visit.
+   Rules that hold for all of them:
+   - every position and size is a whole number of dot intervals (u), on the same grid as the type;
+   - an image keeps its natural proportion: its height follows its width, and a very tall one is narrowed so that it
+     never exceeds the visible height of the pane;
+   - images never overlap: side by side they keep at least GX intervals apart, one above another at least GY, which
+     leaves room for the number each image carries above its top edge;
+   - an item marked near:true sits small and close beside the one before it, bottom-aligned (a detail of it); one
+     marked big:true stands alone and larger, and side:'l' or 'r' puts it against that edge;
+   - on a phone there is no cluster: images go full width, offset at 3/4 width, or as a staggered pair. */
+const GX = 2, GY = 3;
+const seeded = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const ratioOf = r => { const [a, b] = String(r).split('/').map(Number); return a / (b || 1); };
+const shapeOf = r => r >= 1.9 ? 'pano' : r >= 1.15 ? 'land' : r > .87 ? 'sq' : 'port';
+function compose(media, seed, U, maxH, mob){
+  const R = seeded(seed * 7919 + 17), pick = (a, b) => a + R() * (b - a), rs = media.map(m => ratioOf(m.r));
+  const out = [];
+  /* a box w intervals wide for item i, its height from its own proportion, narrowed when it would be taller than maxH */
+  const box = (i, w) => { w = Math.max(3, Math.min(U, Math.round(w))); let h = Math.round(w / rs[i]);
+    if (h > maxH){ h = maxH; w = Math.max(3, Math.round(h * rs[i])); } return {w, h}; };
+  const put = (i, x, y, b) => (out[i] = {x:Math.max(0, Math.min(U - b.w, Math.round(x))), y:Math.round(y), w:b.w, h:b.h});
+  const flush = (s, w) => s ? U - w : 0;                                    /* against the left (0) or right (1) edge */
+  const bottom = () => Math.max(...out.filter(Boolean).map(o => o.y + o.h));
+  const wOf = (k, land, sq, port, pano = 1) => U * (k === 'pano' ? pano : k === 'land' ? land : k === 'sq' ? sq : port);
+  /* the guarantee behind every layout: two images closer than GX side by side and GY one above the other (or
+     overlapping) are pulled apart, the later one moving down below the earlier */
+  const clear = (a, b) => b.x >= a.x + a.w + GX || a.x >= b.x + b.w + GX || b.y >= a.y + a.h + GY || a.y >= b.y + b.h + GY;
+  const tidy = (from, n) => { for (let j = from; j < from + n; j++){ const b = out[j]; if (!b) continue;
+    for (let moved = true; moved;){ moved = false;
+      for (let q = 0; q < j; q++){ const a = out[q]; if (a && !clear(a, b)){ b.y = a.y + a.h + GY; moved = true; } } } } };
+  let side = R() < .5 ? 0 : 1, i = 1;
+  /* the lead image */
+  const k0 = shapeOf(rs[0]), near1 = media.length > 1 && media[1].near;
+  const b0 = box(0, mob ? wOf(k0, 1, 1, .84) : near1 ? wOf(k0, .7, .62, .5, .74) : wOf(k0, 1, .74, .6));
+  const h0 = put(0, b0.w >= U - 1 ? 0 : flush(side, b0.w), 0, b0);
+  if (near1){
+    /* the detail: small, GX from the lead, its bottom on the lead's bottom (on a phone: just below, at the far edge) */
+    const b = box(1, mob ? U * .46 : Math.min(U - h0.w - GX, U * .26));
+    if (mob) put(1, flush(side ^ 1, b.w), h0.h + GY, b);
+    else put(1, side ? h0.x - GX - b.w : h0.x + h0.w + GX, Math.max(0, h0.h - b.h), b);
+    i = 2;
+  } else if (!mob && media.length > 1 && h0.w <= U * .76 && shapeOf(rs[1]) !== 'pano'){
+    /* beside a lead that leaves a column free, the second image hangs in that column, lower down */
+    const b = box(1, Math.min(U - h0.w - GX, U * .4));
+    put(1, side ? h0.x - GX - b.w : h0.x + h0.w + GX, Math.round(h0.h * pick(.32, .62)), b);
+    i = 2;
+  }
+  tidy(1, i - 1);
+  side ^= 1;
+  while (i < media.length){
+    const y = bottom() + Math.round(pick(mob ? 4 : 5, mob ? 6 : 10)), left = media.length - i, k = shapeOf(rs[i]), k2 = left > 1 ? shapeOf(rs[i + 1]) : null;
+    let n = k === 'pano' || left === 1 ? 1 : k2 === 'pano' ? 1 : left === 2 ? (R() < .3 ? 1 : 2) : (R() < .35 ? 3 : R() < .72 ? 2 : 1);
+    if (media[i + 1] && media[i + 1].near) n = 2;                          /* keep a detail with the image it belongs to */
+    if (mob && n === 3) n = 2;
+    if (mob && n === 2 && (k === 'land' || k2 === 'land')) n = 1;      /* two landscapes side by side would be too small */
+    for (let j = 1; j < n; j++) if (media[i + j].big){ n = j; break; }  /* a big item always stands on its own */
+    if (media[i].big) n = 1;
+    if (n === 1){
+      const m = media[i]; if (m.side) side = m.side === 'r' ? 1 : 0;   /* an item may ask for its side */
+      if (mob){ const b = box(i, m.big ? U : wOf(k, 1, .74, .7)); put(i, b.w >= U - 1 ? 0 : flush(side, b.w), y, b); }
+      else if (m.big){ const b = box(i, wOf(k, .9, .7, .6)); put(i, flush(side, b.w), y, b); }   /* big: larger, flush to its side */
+      else {
+        const b = box(i, wOf(k, pick(.56, .76), pick(.42, .56), pick(.34, .46), pick(.84, 1)));
+        put(i, R() < .32 && b.w < U * .7 ? U * pick(.1, .28) : flush(side, b.w), y, b);   /* sometimes indented rather than flush */
+      }
+    } else if (n === 2){
+      const near = media[i + 1].near;
+      let wA = mob ? (U - GX) / 2 : wOf(k, .58, .5, .4), wB = mob ? (U - GX) / 2 : near ? U * .26 : wOf(k2, .44, .38, .3);
+      const room = U - GX * 2; if (wA + wB > room){ const f = room / (wA + wB); wA *= f; wB *= f; }
+      const a = put(i, flush(side, Math.round(wA)), y, box(i, wA)), bB = box(i + 1, wB);
+      const yB = near ? y + Math.max(0, a.h - bB.h) : y + (mob ? GY : Math.round(a.h * pick(.18, .55)));
+      put(i + 1, near ? (side ? a.x - GX - bB.w : a.x + a.w + GX) : flush(side ^ 1, bB.w), yB, bB);
+    } else {
+      const bA = box(i, wOf(k, .5, .44, .34)), a = put(i, flush(side, bA.w), y, bA);
+      const bB = box(i + 1, wOf(k2, .36, .32, .26)), b = put(i + 1, flush(side ^ 1, bB.w), y + Math.round(a.h * pick(.08, .3)), bB);
+      const bC = box(i + 2, wOf(shapeOf(rs[i + 2]), .32, .28, .24));
+      put(i + 2, side ? a.x - GX - bC.w : a.x + a.w + GX, b.y + b.h + GY + Math.round(pick(0, 2)), bC);
+    }
+    tidy(i, n);
+    i += n; side ^= 1;
+  }
+  return {items:out, h:bottom()};
+}
+/* the pane's width and visible height in dot intervals: three columns on a wide screen, the full content width on a phone */
+const paneSize = () => { const mob = innerWidth <= 820;
+  return {mob, U: mob ? G.cont : G.cu * 3 + 2, maxH: Math.max(12, G.rows - (mob ? 10 : 14))}; };
+function layoutComp(){
+  const c = pane.querySelector('.comp'); if (!c) return;
+  const {mob, U, maxH} = paneSize(), L = compose(P[ci].media, ci + 1, U, maxH, mob);
+  [...c.children].forEach((el, j) => { const o = L.items[j];
+    el.style.cssText = `--x:${o.x};--y:${o.y};--w:${o.w};--h:${o.h};z-index:${j + 1}`; });
+  c.style.setProperty('--ch', L.h);
+}
 const projectHTML = i => {
   const p = P[i], nx = P[(i + 1) % P.length];
-  return `<div class="stack">${p.media.map((m, j) => `<div class="ph${m.src ? ' img' : ''}" style="--r:${m.r.replace('/', ' / ')}">${m.src ? mediaTag(m, `${p.title}, ${j + 1}`, j > 0) : `<span>${p.n} — media ${j + 1} · ${m.r.replace('/', ':')}</span>`}</div>`).join('')}</div>
+  const nn = k => String(k).padStart(2, '0'), of = p.media.length;
+  return `<div class="comp">${p.media.map((m, j) => `<div class="ph${m.src ? ' img' : ''}"><span class="pn">${nn(j + 1)} / ${nn(of)}</span>${m.src ? mediaTag(m, `${p.title}, ${j + 1}`, j > 0) : `<span>${p.n} — media ${j + 1} · ${m.r.replace('/', ':')}</span>`}</div>`).join('')}</div>
   ${detailHTML(p.text ? [p.text] : [], infoRows(p), 'det')}
   ${pendHTML('↑ Close details', `Next — ${nx.n} ${nx.title} →`)}`;
 };
-/* one project replaces another: what is on screen falls away, then the new project rises in its place */
-const paneParts = () => all('.ph, .pd, .pend', pane).filter(seen);
+/* images further down the composition wait, invisible, until they are scrolled to, then drift in, those arriving
+   together one after another */
+const upcoming = 'IntersectionObserver' in window && !M ? new IntersectionObserver(es => {
+  const inn = es.filter(e => e.isIntersecting).map(e => e.target); if (!inn.length) return;
+  inn.forEach(el => upcoming.unobserve(el));
+  drift(inn, true, {gap:140});
+}, {rootMargin:'0px 0px -6% 0px'}) : null;
+function watchComp(){
+  if (!upcoming) return;
+  upcoming.disconnect();
+  all('.comp .ph', pane).filter(el => !seen(el)).forEach(el => { restore(el); el.classList.add('pre'); upcoming.observe(el); });
+}
+/* one project replaces another: what is on screen falls away, then the new project rises in its place;
+   the images sink and drift rather than rise and fall like the text */
+const paneText = () => all('.pd, .pend', pane).filter(seen), paneImgs = () => all('.ph', pane).filter(seen);
 async function swapPane(fill){
   const tok = ++ptok;
-  await fall(paneParts(), {duration:SWAP.out});
+  await Promise.all([fall(paneText(), {duration:SWAP.out}), drift(paneImgs(), false)]);
   if (tok !== ptok) return;
   fill(); pane.scrollTop = 0;
   if (innerWidth <= 820 && stage === 's-work') $('#s-work').scrollTo({top:0});
-  if (stage === 's-work') rise(paneParts(), {duration:SWAP.in});
+  if (stage === 's-work'){ rise(paneText(), {duration:SWAP.in}); drift(paneImgs(), true, {delay:120}); watchComp(); }
 }
 function mark(){
   idx.querySelectorAll('button').forEach((b, i) => { const on = view === 'project' && i === ci; b.classList.toggle('sel', on); b.setAttribute('aria-current', on ? 'true' : 'false'); });
@@ -1117,7 +1311,7 @@ function select(i, quiet){
   i = (i + P.length) % P.length;
   if (i === ci && view === 'project') return;
   ci = i; view = 'project'; mark();
-  const fill = () => { pane.innerHTML = projectHTML(ci); };
+  const fill = () => { pane.innerHTML = projectHTML(ci); layoutComp(); };
   quiet ? fill() : swapPane(fill);
 }
 function toDetails(){
@@ -1142,7 +1336,7 @@ function goIntro(){
   found = true;
   go('s-words', () => {
     cur.classList.remove('on');
-    if (stage === 's-work'){ try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {} }
+    if (stage === 's-work' || stage === 's-exp'){ try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {} }
     startWords();
   });
 }
@@ -1154,6 +1348,7 @@ bar.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || busy) return;
   if (b.dataset.go === 'intro') goIntro();
   else if (b.dataset.go === 'work') goWork();
+  else if (b.dataset.go === 'exp') goExp();
 });
 $('#meta').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || busy) return;
@@ -1169,6 +1364,78 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape' && view === 'info') select(ci);
 });
 function enterWork(){ if (ci < 0) select(0, true); }
+
+/* ---------- 4 · experience ---------- (its pieces are EXP, above)
+   One row per piece. The frame shows the piece's images one at a time, crossfading every few seconds while the
+   section is on screen (not with reduced motion); a click on the frame steps to the next one, or, for a piece
+   with live:, opens the piece itself to be tried (the live display, below). */
+const xs = $('#s-exp .xs'), xl = $('#xl');
+$('#xcount').textContent = `(${String(EXP.length).padStart(2, '0')})`;
+xl.innerHTML = EXP.map((p, k) => `<li class="g5 xr" data-k="${k}">
+    <div class="xt"><span>${p.title}</span><span class="dim">${p.year}</span></div>
+    <div class="xd">${p.text ? `<p>${p.text}</p>` : ''}</div>
+    <div class="xm"><div class="xf" role="button" tabindex="0" aria-label="${p.title}: ${p.live ? 'try it live' : 'next image'}">${p.media.filter(m => m.src && !isVideo(m)).map((m, j) => `<img src="${m.src}" alt="${p.title}, ${j + 1}"${j ? ' loading="lazy"' : ''} class="${j ? '' : 'on'}">`).join('')}</div>
+      <div class="xc">${p.live ? '<span class="xgo">Click to try it live</span>' : `<span class="dim">${p.type}</span>`}<span class="dim xn"></span></div></div>
+    <dl class="xi">${infoRows(p).filter(([k]) => k !== 'Year').map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+  </li>`).join('');
+const xStep = (f, d = 1) => { const ims = [...f.children], n = ims.length, pad = k => String(k).padStart(2, '0'); if (!n) return;
+  const i = Math.max(0, ims.findIndex(im => im.classList.contains('on'))), j = (i + d + n) % n;
+  ims.forEach((im, q) => im.classList.toggle('on', q === j));
+  f.closest('.xr').querySelector('.xn').textContent = `${pad(j + 1)} / ${pad(n)}`; };
+all('.xf', xl).forEach(f => xStep(f, 0));
+/* a live piece opens to be tried; any other steps to its next image */
+const xPress = f => { const p = EXP[+f.closest('.xr').dataset.k]; if (p.live) openLive(p); else { xStep(f); xTimer(); } };
+xl.addEventListener('click', e => { const f = e.target.closest('.xf'); if (f) xPress(f); });
+xl.addEventListener('keydown', e => { const f = e.target.closest('.xf'); if (f && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); xPress(f); } });
+let xT = 0;
+function xTimer(){ clearInterval(xT); xT = 0;
+  if (!M && stage === 's-exp') xT = setInterval(() => { if (stage !== 's-exp'){ clearInterval(xT); xT = 0; return; } all('.xf', xl).forEach(f => xStep(f)); }, 3200); }
+/* The live display: the piece runs in its own page (exp/…/index.html) in a frame over everything. The frame is kept
+   once loaded, so a second visit finds the piece as it was left. The piece says when its own "Back" closes it
+   (postMessage 'palimpsest:closed'); "Close" here and Escape ask it to ('palimpsest:back'), and close anyway if it
+   does not answer (still loading). */
+const XP = {el:$('#xp'), open:false, frame:null, tok:0}, xpx = XP.el.querySelector('.vx'), xs$ = $('#s-exp');
+const xpSay = m => { try { XP.frame.contentWindow.postMessage(m, location.origin); } catch (_) {} };
+function openLive(p){
+  if (XP.open || busy) return;
+  XP.open = true; ++XP.tok; clearInterval(xT); xT = 0;
+  clear(XP.el, true);
+  XP.el.classList.add('on'); XP.el.removeAttribute('aria-hidden'); XP.el.setAttribute('aria-label', p.title);
+  xs$.inert = true; bar.inert = true;
+  if (!XP.frame || XP.frame.dataset.src !== p.live){
+    XP.frame?.remove();
+    const f = XP.frame = document.createElement('iframe');
+    f.src = f.dataset.src = p.live; f.title = p.title;
+    f.addEventListener('load', () => { if (XP.open) f.contentWindow.focus(); }, {once:true});
+    XP.el.prepend(f);
+  } else xpSay('palimpsest:open');
+  fade([XP.el], true, {duration:450, easing:'ease-out'});
+  XP.frame.focus();
+}
+async function closeLive(){
+  if (!XP.open) return;
+  XP.open = false; const tok = ++XP.tok;
+  xs$.inert = false; bar.inert = false;
+  try { await fade([XP.el], false, {duration:320, easing:'ease-in'}); } catch (err){ console.error(err); }
+  if (tok !== XP.tok) return;
+  XP.el.classList.remove('on'); XP.el.setAttribute('aria-hidden', 'true');
+  later(() => { if (tok === XP.tok) clear(XP.el, true); });
+  xTimer();
+  all('.xf', xl).find(f => EXP[+f.closest('.xr').dataset.k].live)?.focus({preventScroll:true});
+}
+const askClose = () => { if (!XP.open) return; const tok = XP.tok; xpSay('palimpsest:back'); setTimeout(() => { if (tok === XP.tok) closeLive(); }, 900); };
+xpx.addEventListener('click', askClose);
+addEventListener('message', e => { if (e.origin === location.origin && e.data === 'palimpsest:closed') closeLive(); });
+addEventListener('keydown', e => { if (XP.open && e.key === 'Escape'){ e.preventDefault(); askClose(); } });
+function goExp(){
+  if (stage === 's-exp'){ xs.scrollTo({top:0, behavior: M ? 'auto' : 'smooth'}); return; }
+  if (busy) return;
+  found = true; skipI = true; wake && wake();
+  go('s-exp', () => {
+    cur.classList.remove('on'); xs.scrollTop = 0;
+    try { history.replaceState(null, '', '#experience'); } catch (_) {}
+  });
+}
 
 /* ---------- 2.4 · Surf Index viewer ----------
    Opens over the Surf Index, which stays exactly where it was underneath (nothing in it is reset), and is filled
@@ -1187,7 +1454,7 @@ function fillViewer(k){
   vi.innerHTML = `<div class="vh cap"><span>${p.n}</span><span class="dim">(${p.year})</span></div>
     <h3${viAttr(p.title)}>${p.title}</h3>
     ${detailHTML(p.text ? [p.text] : [], infoRows(p))}
-    ${pendHTML('↑ Back to top', `Next — ${SURF[nk].p.n} ${SURF[nk].title} →`)}`;
+    ${pendHTML('', `Next — ${SURF[nk].p.n} ${SURF[nk].title} →`)}`;
   vi.scrollTop = 0; V.el.scrollTop = 0;
   layoutViewer();
 }
@@ -1276,9 +1543,10 @@ addEventListener('keydown', e => {
 
 /* ---------- boot ---------- */
 measurePlot();
-addEventListener('resize', () => { grid(); measurePlot(); layoutPage(); if (V.open) layoutViewer(); });
+addEventListener('resize', () => { grid(); measurePlot(); layoutPage(); layoutComp(); if (V.open) layoutViewer(); });
 document.fonts && document.fonts.ready.then(() => { measurePlot(); layoutPage(); });
 if (location.hash === '#work'){ enterWork(); barWork(true); show('s-work'); enter('s-work'); }
+else if (location.hash === '#experience'){ found = true; show('s-exp'); enter('s-exp'); }
 else { show('s-map'); enter('s-map'); }
 }
 </script>

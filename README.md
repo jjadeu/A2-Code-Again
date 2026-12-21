@@ -5,20 +5,21 @@ The portfolio of jaygerspencer, told as one continuous journey:
 1. **Personality map**: "Who of a designer do you think I am?" Guess where I sit on two axes (Đen Vâu ↔ Tyler, The Creator; Kendrick Lamar ↔ Travis Scott).
 2. **Kinetic typography**: a rolling reel, part-time designer → full-time …
 3. **Statement and Surf Index**: an oversized statement, then a horizontally scrolling timeline of every project, newest first, grouped by year. Click an entry to open all of its images and its details.
-4. **Works**: the project archive, with a fixed index of the 13 projects and a scrolling page for each.
+4. **Works**: the project archive, with a fixed index of the 12 projects and a scrolling page for each.
+5. **Experience**: experiments, one row each (title, text, the work, information). Palimpsest lives here. A project marked `exp:true` moves from Works to Experience; the Surf Index shows both. A piece with `live:` (a path to its own page) opens full screen when its frame is clicked, so it can be tried: Palimpsest runs from `exp/palimpsest/` (the Generative Forest studio: `js/` holds the generator and studio files, `studio.css` its look in the portfolio's type and colours). Open `exp/palimpsest/index.html` on its own to run it alone.
 
 Everything is in a single `index.html` (vanilla HTML/CSS/JS, no build step). Open it in a browser, or serve the folder with any static host such as GitHub Pages.
 
 ## Editing projects
 
-The projects live in one array, `P`, near the top of the Surf Index section of the script. Works and the Surf Index both read it, so a change there shows up in both places. Each project has:
+The projects live in one array, `ALL`, near the top of the Surf Index section of the script. Works (or Experience, for `exp:true`) and the Surf Index read it, so a change there shows up in both places. Each project has:
 
 | field | |
 |---|---|
 | `title`, `type`, `role`, `client` | shown in Works and in the Surf Index viewer |
 | `year` | `'2025'`, or a span such as `'2023 - 2026'`. The Surf Index sorts and groups by the last year and shows the span in full |
 | `credits` | leave it `''` to hide the Credits line entirely |
-| `text` | the description, a list of paragraphs. Leave it `[]` to hide the description |
+| `text` | the description, one paragraph as a string. Leave it `''` to hide the description |
 | `media` | the images and videos, in order (see below) |
 | `date` | optional, `'YYYY-MM-DD'`. Within a year, dated projects are ordered by it; otherwise the list order is kept |
 
@@ -34,7 +35,9 @@ media:[{src:'assets/works/001/01.jpg', r:'1600/1000'}, {src:'assets/works/001/02
 
 `r` is the file's own width / height. Images are never cropped. A `.mp4` plays as a muted loop. An entry without `src` (made with `box('4/5')`) shows a blue placeholder box of that ratio.
 
-At the moment no project has real files yet: every project shows placeholder boxes.
+In Works the first item is the largest and leads the layout. If a project has videos, they always come first, before every image; the rest keep their order. Each item is numbered (`01 / 09`) in that order. Add `near:true` to an entry to show it small and close beside the item before it, for example `{src:'assets/works/003/02.png', r:'1948/1828', near:true}`. `big:true` shows an item alone and larger, and `side:'l'` or `side:'r'` puts it against the left or right edge.
+
+Every project has its files in `assets/works/`. They are web copies: images at most 2400 px on the longest side, videos re-encoded at 1280 px without sound.
 
 ## Contact
 

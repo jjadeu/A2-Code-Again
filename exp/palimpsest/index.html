@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palimpsest</title>
+<link rel="stylesheet" href="studio.css">
+<!-- Palimpsest (Afghanistan): the painting studio of the Generative Forest. Opened inside the
+     portfolio's Experience page (../../index.html), or on its own. -->
+<script defer src="js/p5-loader.js"></script>
+<script defer src="js/wind.js"></script>
+<script defer src="js/kilim.js"></script>
+<script defer src="js/narrative.js"></script>
+<script defer src="js/studio.js"></script>
+</head>
+<body>
+<div class="sheet-hidden" tabindex="-1"></div>
+<script>
+addEventListener('DOMContentLoaded', () => {
+  const sheet = document.querySelector('.sheet-hidden'), studio = paintStudio(sheet);
+  const inside = parent !== window, home = '../../#experience';
+  document.documentElement.classList.toggle('embedded', inside);
+  // Back, or Escape: inside the portfolio the frame is closed; on its own, back to the portfolio
+  sheet.addEventListener('closed', () => inside ? parent.postMessage('palimpsest:closed', location.origin) : location.assign(home));
+  addEventListener('message', e => {
+    if (e.origin !== location.origin) return;
+    if (e.data === 'palimpsest:open' && !document.querySelector('.paint-studio')?.open) studio.open();
+    if (e.data === 'palimpsest:back') document.querySelector('.paint-studio .close')?.click();
+  });
+  studio.open();
+});
+</script>
+</body>
+</html>
