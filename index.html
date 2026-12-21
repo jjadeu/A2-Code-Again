@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Designer portfolio</title>
-<meta name="claude:search" content="An interactive designer portfolio told as a short journey: a guessing game on a personality map with four musician axes, text that rises and falls between sections, a rolling kinetic type introduction, an oversized typographic statement, a horizontally scrolling Surf Index timeline of image fragments, and a black editorial project archive. Everything sits on one dot grid with five equal columns. Experimental personal website, interactive autobiography.">
+<meta name="claude:search" content="An interactive designer portfolio told as a short journey: a guessing game on a personality map with four musician axes, text that rises and falls between sections, a rolling kinetic type introduction, an oversized typographic statement, a horizontally scrolling Surf Index timeline of projects, and a black editorial project archive. Everything sits on one dot grid with five equal columns. Experimental personal website, interactive autobiography.">
 <style>
 @font-face{font-family:'Bugrino';src:url(assets/fonts/BugrinoTrial-Regular.otf) format('opentype');font-weight:400;font-display:swap}
 @font-face{font-family:'PP Neue Montreal';src:url(assets/fonts/PPNeueMontreal-Regular.otf) format('opentype');font-weight:400;font-display:swap}
@@ -121,11 +121,13 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
 #track{position:absolute;inset:0}
 .si{position:absolute;left:0;top:0;margin:0;will-change:transform}
 .si .sm{position:relative;background:var(--blue);overflow:hidden}
-.si .sm img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+/* real media are never cropped: they fill their box at their own ratio (the box is that ratio, to the nearest dot) */
+.si .sm img,.si .sm video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.si .sm.img{background:none}
 .si .sm span{position:absolute;left:calc(var(--u) / 2);bottom:calc(var(--u) / 2);color:#fff;opacity:.85;line-height:var(--u)}
 .si figcaption{display:flex;justify-content:space-between;gap:var(--u);margin-top:calc(var(--u) / 2);line-height:var(--u);white-space:nowrap}
 .si figcaption b{font-weight:400;opacity:.45}
-/* with a mouse, a fragment's caption shows only while the pointer is on its image: title then date rise into the
+/* with a mouse, an entry's caption shows only while the pointer is on its image: title then year rise into the
    caption's line (which keeps its space, so nothing shifts) with the site's entrance easing, and drop away with its
    exit easing. Not while the row is being dragged. Touch screens keep every caption visible. */
 @media (hover:hover) and (pointer:fine){
@@ -160,6 +162,8 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
 #meta button:hover,#meta button.on{opacity:1}
 #meta .nav{display:flex;gap:var(--u)}
 .hab{position:absolute;left:var(--c2);top:calc(var(--u) * 8);width:var(--cw);display:grid;row-gap:var(--u)}
+.hab a{color:inherit;text-decoration:none}
+.hab a:hover,.hab a:focus-visible{text-decoration:underline;text-underline-offset:.2em}
 #index{position:absolute;left:var(--c1);width:calc(var(--cw) * 2 + var(--g));top:calc(var(--H) - var(--u) * (6 + var(--n) * 2));list-style:none;box-shadow:inset 0 1px var(--hl)}
 #index li{height:calc(var(--u) * 2)}
 #index button{display:grid;grid-template-columns:var(--cw) var(--cw);column-gap:var(--g);width:100%;height:calc(var(--u) * 2);line-height:calc(var(--u) * 2);border-bottom:1px solid var(--hl);color:rgba(var(--lt),.3);transition:color .2s}
@@ -175,16 +179,22 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
 .ph{position:relative;width:100%;aspect-ratio:var(--r);background:var(--blue)}
 @supports (height:round(down,10px,3px)){.ph{aspect-ratio:auto;height:round(down,calc((var(--cw) * 3 + var(--g) * 2) / (var(--r))),var(--u))}}
 .ph span{position:absolute;left:var(--u);bottom:var(--u);color:#fff;opacity:.85}
+.ph.img{background:none}
+.ph>img,.ph>video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
 .pd{margin-top:calc(var(--u) * 8)}
 .pd .tx,.iv .tx{grid-column:span 2;display:grid;row-gap:var(--u);max-width:62ch}
-.pd dl,.iv ul{grid-column:3;display:grid;grid-auto-rows:calc(var(--u) * 2);grid-template-columns:auto 1fr;column-gap:var(--u);list-style:none;box-shadow:inset 0 1px var(--hl);align-content:start}
+.pd dl,.iv ul{grid-column:3;display:grid;grid-auto-rows:auto;grid-template-columns:auto 1fr;column-gap:var(--u);list-style:none;box-shadow:inset 0 1px var(--hl);align-content:start}
 .iv ul{grid-template-columns:1fr}
-.pd dt,.pd dd,.iv li{line-height:calc(var(--u) * 2);height:calc(var(--u) * 2);border-bottom:1px solid var(--hl)}
+.iv li{line-height:calc(var(--u) * 2);height:calc(var(--u) * 2);border-bottom:1px solid var(--hl)}
+/* a row is one line of 2u; a long value (a role, a client) wraps onto further lines of 1u inside its own column */
+.pd dt,.pd dd{min-height:calc(var(--u) * 2);padding:calc(var(--u) / 2) 0 calc(var(--u) / 2 - 1px);line-height:var(--u);border-bottom:1px solid var(--hl)}
+.pd dd{overflow-wrap:anywhere}
 .pd dt{color:rgba(var(--lt),.45)}
 .pend{margin:calc(var(--u) * 8) 0 calc(var(--u) * 6);height:calc(var(--u) * 2);line-height:calc(var(--u) * 2);border-top:1px solid var(--hl);display:flex;justify-content:space-between}
 .pend button{color:rgba(var(--lt),.45)}.pend button:hover{color:rgba(var(--lt),.95)}
 .iv{padding-top:calc(var(--u) * 8)}
 .iv h3,#viewer h3{grid-column:1/-1;font:400 var(--fs-d)/calc(var(--u) * 2) var(--display);text-transform:uppercase;margin-bottom:calc(var(--u) * 2)}
+#viewer h3[lang="vi"]{font-family:var(--text)}   /* Bugrino has no Vietnamese: see VI in the script */
 
 /* 2.4 · Surf Index viewer: the item's images on the left (columns 1–2), on the right (columns 3–5) the
    archive's own detail panel (.pd, .pend, .ph and the .iv heading), set dark on white through --lt / --hl */
@@ -193,9 +203,8 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
 #viewer .vbar{position:absolute;left:calc(var(--vl) + var(--g) + var(--u) * 2);right:var(--m);top:var(--u);z-index:3;display:flex;justify-content:flex-end;line-height:var(--u)}
 /* "Close" takes the wordmark's place: the same dot, the same row as "jaygerspencer" in the navigation */
 #viewer .vx{position:fixed;left:var(--m);top:var(--u);z-index:4;line-height:var(--u)}
-#viewer .vx,#viewer .vsrc{opacity:.55;transition:opacity .2s;color:inherit;text-decoration:none;white-space:nowrap}
-#viewer .vx:hover,#viewer .vsrc:hover{opacity:1}
-#viewer .vsrc[hidden]{display:none}
+#viewer .vx{opacity:.55;transition:opacity .2s;color:inherit;text-decoration:none;white-space:nowrap}
+#viewer .vx:hover{opacity:1}
 /* the gallery: one row of images, the current one centred, its neighbours just showing at the sides */
 .vg{position:absolute;left:0;top:0;bottom:0;width:var(--vl);display:flex;align-items:center;gap:calc(var(--u) * 2);padding:0 var(--pr,0) 0 var(--pl,0);overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
 .vg::-webkit-scrollbar,.vi::-webkit-scrollbar{display:none}
@@ -204,7 +213,7 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
 .vf .ph span{left:calc(var(--u) / 2);bottom:calc(var(--u) / 2)}
 .vg.more .ph{cursor:pointer}
 .vf .ph.img{background:none}
-.vf .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.vf .ph img,.vf .ph video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
 .vf figcaption{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:var(--w)}
 .vd{position:absolute;left:var(--vl);top:0;bottom:0;width:1px;background:var(--hl)}
 .vi{position:absolute;left:var(--vl);right:0;top:0;bottom:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:calc(var(--u) * 8) var(--m) 0 calc(var(--g) + var(--u) * 2)}
@@ -305,8 +314,8 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
   <div class="frame">
     <div id="meta" class="g5" aria-label="Project information"><div class="c m2"></div><div class="c m3"></div><div class="c m4"></div><div class="c m5"></div></div>
     <div class="hab">
-      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus, posuere velit aliquet.</p>
-      <p>New Project &amp; Business Inquiries<br><span class="dim">email@example.com, Instagram, Behance, LinkedIn</span></p>
+      <p>i love design! please hire me!</p>
+      <p>New Project &amp; Business Inquiries<br><span class="dim"><a href="mailto:tuonglamng.06@gmail.com">tuonglamng.06@gmail.com</a>, <a href="https://www.instagram.com/jaygerspencer/" target="_blank" rel="noopener">Instagram</a>, <a href="https://www.behance.net/lamnguyentuong" target="_blank" rel="noopener">Behance</a>, <a href="https://www.facebook.com/jjadeu/" target="_blank" rel="noopener">Facebook</a></span></p>
     </div>
     <ol id="index"></ol>
     <div class="hr" id="pane"></div>
@@ -314,7 +323,7 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
 </section>
 
 <div id="viewer" role="dialog" aria-modal="true" aria-label="Surf Index item" aria-hidden="true">
-  <div class="vbar"><button class="vx">Close</button><a class="vsrc" target="_blank" rel="noopener" hidden>Source ↗</a></div>
+  <div class="vbar"><button class="vx">Close</button></div>
   <div class="vg"></div>
   <i class="vd" aria-hidden="true"></i>
   <div class="vi"></div>
@@ -693,32 +702,127 @@ async function runIntro(){
 }
 $('#s-intro').addEventListener('click', () => { if (!skipI){ skipI = true; wake && wake(); } });
 
+/* ---------- the projects: one source for the archive (Works) and the Surf Index ----------
+   Change a project here and both follow. Each one:
+   title, type, role, client
+   year     '2025', or a span such as '2023 - 2026' (shown in full; the last year orders and groups it)
+   credits  shown only when set: the line, label included, is left out while it is empty
+   text     the description, one paragraph; the description is left out while it is empty
+   media    the images and videos, in order: {src:'assets/works/001/01.jpg', r:'4/5'}, r being the file's own
+            width / height (nothing is cropped to it). A .mp4 plays as a muted loop. With src empty, a coloured box
+            of that ratio stands in.
+   date     optional, 'YYYY-MM-DD': within a year, dated projects order by it
+   Works shows every media item. The Surf Index has one entry per project: media[0] on the timeline, all of the
+   media in the viewer that opens on a click. */
+const box = (...rs) => rs.map(r => ({src:'', r}));
+const P = [
+  {title:'Asian Online Debate Championship', type:'Visual Identity', year:'2024', role:'Concept, Art Direction, Design', client:'AODC', credits:'', text:"Visual identity and a series of social media posts for an organization that runs major international debate championships.", media:[
+    {src:'assets/works/001/01.jpg', r:'5000/1851'},
+    {src:'assets/works/001/02.jpg', r:'4000/4000'},
+    {src:'assets/works/001/03.jpg', r:'3000/3357'},
+    {src:'assets/works/001/04.jpg', r:'4000/4000'},
+    {src:'assets/works/001/05.jpg', r:'4000/4000'},
+    {src:'assets/works/001/06.jpg', r:'4000/4000'},
+    {src:'assets/works/001/07.jpg', r:'3054/3128'},
+    {src:'assets/works/001/08.jpg', r:'5000/1902'},
+    {src:'assets/works/001/09.jpg', r:'4000/4000'},
+    {src:'assets/works/001/10.jpg', r:'3200/4000'},
+    {src:'assets/works/001/11.jpg', r:'4000/4000'},
+    {src:'assets/works/001/12.jpg', r:'4000/4000'},
+    {src:'assets/works/001/13.jpg', r:'4000/4000'},
+    {src:'assets/works/001/14.jpg', r:'4000/4000'},
+    {src:'assets/works/001/15.jpg', r:'4000/4000'},
+    {src:'assets/works/001/16.jpg', r:'4000/1522'},
+    {src:'assets/works/001/17.png', r:'1523/1523'},
+    {src:'assets/works/001/18.jpg', r:'1523/1523'},
+    {src:'assets/works/001/19.png', r:'1523/1523'},
+    {src:'assets/works/001/20.jpg', r:'1523/1523'},
+    {src:'assets/works/001/21.png', r:'1523/1523'}]},
+  {title:'X-Ares Pro', type:'Branding', year:'2024', role:'Concept, Art Direction, Design', client:'Công ty TNHH và Dịch vụ Bình Minh', credits:'', text:"Brand identity for a pickleball sports brand.", media:[
+    {src:'assets/works/002/01.jpg', r:'1414/1822'},
+    {src:'assets/works/002/02.png', r:'8334/8334'},
+    {src:'assets/works/002/03.jpg', r:'576/3629'}]},
+  {title:'Illustration Practice', type:'Illustration', year:'2025', role:'Concept, Art Direction, Design', client:'Practice', credits:'', text:"Outside of coursework, I practise by working across different design styles.", media:[
+    {src:'assets/works/003/01.png', r:'1081/1351'},
+    {src:'assets/works/003/02.png', r:'1081/1351'},
+    {src:'assets/works/003/03.png', r:'3001/3664'},
+    {src:'assets/works/003/04.png', r:'1948/1828'},
+    {src:'assets/works/003/05.jpg', r:'3000/1800'},
+    {src:'assets/works/003/06.jpg', r:'3000/1800'},
+    {src:'assets/works/003/07.png', r:'1441/865'},
+    {src:'assets/works/003/08.jpg', r:'4256/2832'},
+    {src:'assets/works/003/09.jpg', r:'4928/3264'}]},
+  {title:'Tedx CLC', type:'Visual Identity', year:'2025', role:'Concept, Art Direction, Design', client:'THPT Chuyên Lào Cai', credits:'', text:"Media and communications design for the TEDx event at Lào Cai Specialised High School.", media:[
+    {src:'assets/works/004/01.jpg', r:'8229/3123'},
+    {src:'assets/works/004/02.jpg', r:'2160/2160'},
+    {src:'assets/works/004/03.png', r:'2161/2161'},
+    {src:'assets/works/004/04.jpg', r:'2761/2773'}]},
+  {title:'Enactragon', type:'Visual Identity', year:'2025', role:'Concept, Art Direction, Design', client:'Enactus', credits:'', text:"Visual design for RMIT's Enactus club at Club Day.", media:[
+    {src:'assets/works/005/01.png', r:'8415/3194'},
+    {src:'assets/works/005/02.jpg', r:'2160/2160'},
+    {src:'assets/works/005/03.png', r:'2161/2161'},
+    {src:'assets/works/005/04.jpg', r:'2387/2386'}]},
+  {title:'Drawing Practice', type:'Illustration', year:'2023 - 2026', role:'Concept, Art Direction, Draw', client:'Practice', credits:'', text:"I previously studied at the Hanoi University of Architecture and took drawing classes there, which built a solid foundation in drawing and painting.", media:[
+    {src:'assets/works/006/01.jpg', r:'2560/1440'},
+    {src:'assets/works/006/02.jpg', r:'2560/1440'},
+    {src:'assets/works/006/03.jpg', r:'2560/1440'}]},
+  {title:'Money dips, integrity hits', type:'3D', year:'2025', role:'Concept, Art Direction, Model', client:'Academic Project', credits:'', text:"A 3D project for a university course. I work well with spatial imagination and form, which is why I enjoy 3D.", media:[
+    {src:'assets/works/007/01.jpg', r:'1920/1920'},
+    {src:'assets/works/007/02.mp4', r:'2000/2000'}]},
+  {title:'How To Matcha', type:'Web Prototype', year:'2026', role:'Concept, Art Direction, Execution, Project management', client:'Academic Project', credits:'Leader', text:"An interaction prototype built in Figma, presenting step-by-step instructions for making matcha.", media:[
+    {src:'assets/works/008/01.jpg', r:'2560/1440'},
+    {src:'assets/works/008/02.mp4', r:'1920/1080'},
+    {src:'assets/works/008/03.jpg', r:'1595/1134'},
+    {src:'assets/works/008/04.jpg', r:'1597/1132'},
+    {src:'assets/works/008/05.jpg', r:'1597/1126'},
+    {src:'assets/works/008/06.jpg', r:'1594/1129'}]},
+  {title:'We The People', type:'Web Prototype', year:'2026', role:'Research, Concept, Art Direction, Execution, Project management', client:'Academic Project', credits:'Leader', text:"A web prototype built in Figma, imagining a charity website for an event supporting people affected by the war in Gaza.", media:[
+    {src:'assets/works/009/01.png', r:'4069/4070'},
+    {src:'assets/works/009/02.mp4', r:'1440/1024'},
+    {src:'assets/works/009/03.png', r:'3065/4335'}]},
+  {title:'một cơn ngẫu nhĩ', type:'Visual Identity', year:'2026', role:'Concept, Art Direction, Design', client:'Giai Nguyên', credits:'', text:"Brand identity for a small class, shaped strongly by the personality of its teacher.", media:[
+    {src:'assets/works/010/01.png', r:'2810/1070'},
+    {src:'assets/works/010/02.png', r:'2161/2161'}]},
+  {title:'Thiên Địa Nhân', type:'Illustration', year:'2026', role:'Concept, Art Direction, Design', client:'Giai Nguyên', credits:'', text:"A series of 12 illustrations of Vietnamese deities.", media:[
+    {src:'assets/works/011/01.jpg', r:'7200/4800'},
+    {src:'assets/works/011/02.jpg', r:'7500/5000'}]},
+  {title:'Lazada Advertising Video', type:'Video Editing', year:'2026', role:'Editor', client:'Lazada', credits:'Editor, Video Filming Supporter', text:"A video series advertising products sold on Lazada.", media:[
+    {src:'assets/works/012/01.mp4', r:'1728/3072'},
+    {src:'assets/works/012/02.mp4', r:'1728/3072'},
+    {src:'assets/works/012/03.mp4', r:'1728/3072'},
+    {src:'assets/works/012/04.mp4', r:'1728/3072'}]},
+  {title:'Palimpsest', type:'Generative Art', year:'2026', role:'Research, Concept, Art Direction, Coder', client:'Academic Project', credits:'Leader', text:"A generative art piece about women's rights. Each act of resistance is represented as a brushstroke. Even when later strokes cover earlier ones, they remain part of the painting, since all strokes move toward the same outcome.", media:[
+    {src:'assets/works/013/01.jpg', r:'2592/3488'},
+    {src:'assets/works/013/02.jpg', r:'2592/3488'},
+    {src:'assets/works/013/03.jpg', r:'4000/2500'},
+    {src:'assets/works/013/04.jpg', r:'4000/2500'},
+    {src:'assets/works/013/05.jpg', r:'4000/2500'},
+    {src:'assets/works/013/06.jpg', r:'4000/2500'},
+    {src:'assets/works/013/07.jpg', r:'4000/2500'}]}
+].map((p, i) => ({...p, n:String(i + 1).padStart(3, '0'), media:p.media.length ? p.media : box('4/5')}));
+/* the information rows of a project, the same in Works and in the Surf Index viewer */
+const infoRows = p => [['Type', p.type], ['Year', p.year], ['Role', p.role], ['Client', p.client], ...(p.credits ? [['Credits', p.credits]] : [])];
+/* one media item: the image or video, or nothing (its box then shows the placeholder) */
+const mediaTag = (m, alt, lazy) => !m.src ? '' : /\.mp4($|[?#])/i.test(m.src)
+  ? `<video src="${m.src}" muted loop playsinline autoplay preload="metadata" aria-label="${alt}"></video>`
+  : `<img src="${m.src}" alt="${alt}"${lazy ? ' loading="lazy"' : ''}>`;
+/* Bugrino has no glyphs for much of Vietnamese (ụ ẫ ị ộ ơ…): a Vietnamese title is set whole in PP Neue Montreal, so
+   no word is ever drawn in two fonts */
+const VI = /[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]/i;
+const viAttr = t => VI.test(t) ? ' lang="vi"' : '';
+
 /* ---------- 2.3 · statement + Surf Index ----------
-   SURF holds one entry per fragment. To use real material, set src to an image path
-   (for example 'assets/surf/01.jpg') and replace title / note.
-   date  'YYYY-MM-DD': orders the fragments (newest on the left, like a look back) and names their month on the ruler
-   w     width in dot units      r  aspect ratio, width / height
-   The viewer that opens on a click reads the same entry:
-   more    the item's other images, after the thumbnail: an aspect ratio ('4/5') or {r:'4/5', src:'assets/surf/01-b.jpg'}
-   text    the description, a list of paragraphs (placeholder paragraphs when left out)
-   source  the original link; "Source ↗" only appears when it is set */
-const SURF = [
-  {date:'2026-12-08', w:22, r:'4/5', title:'Lorem ipsum',       note:'Fragment 01', src:'', more:['3/2','4/5'], source:''},
-  {date:'2026-11-24', w:26, r:'4/5', title:'Dolor sit amet',    note:'Fragment 02', src:'', more:['16/10'], source:''},
-  {date:'2026-11-04', w:24, r:'4/3', title:'Consectetur',       note:'Fragment 03', src:'', more:['4/5','1/1','16/9'], source:''},
-  {date:'2026-10-12', w:22, r:'3/4', title:'Adipiscing elit',   note:'Fragment 04', src:'', more:['3/4'], source:''},
-  {date:'2026-09-22', w:18, r:'1/1', title:'Sed do eiusmod',    note:'Fragment 05', src:'', more:[], source:''},
-  {date:'2026-09-03', w:28, r:'16/10', title:'Tempor incididunt', note:'Fragment 06', src:'', more:['4/5','16/10'], source:''},
-  {date:'2026-08-06', w:20, r:'4/5', title:'Ut labore',         note:'Fragment 07', src:'', more:['4/3'], source:''},
-  {date:'2026-07-10', w:26, r:'4/3', title:'Et dolore magna',   note:'Fragment 08', src:'', more:['3/4','4/3'], source:''},
-  {date:'2026-06-18', w:18, r:'3/4', title:'Aliqua ut enim',    note:'Fragment 09', src:'', more:[], source:''},
-  {date:'2026-05-26', w:24, r:'4/5', title:'Ad minim veniam',   note:'Fragment 10', src:'', more:['1/1','4/5'], source:''},
-  {date:'2026-04-20', w:30, r:'16/10', title:'Quis nostrud',      note:'Fragment 11', src:'', more:['4/5'], source:''},
-  {date:'2026-03-15', w:20, r:'1/1', title:'Exercitation',      note:'Fragment 12', src:'', more:['3/2','1/1'], source:''},
-  {date:'2026-02-14', w:24, r:'3/4', title:'Ullamco laboris',   note:'Fragment 13', src:'', more:['16/9'], source:''},
-  {date:'2026-01-09', w:22, r:'4/3', title:'Nisi ut aliquip',   note:'Fragment 14', src:'', more:['4/5','4/3'], source:''}
-];
-const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+   SURF is made from P: one entry per project, newest first. Only years are known, so the timeline orders and groups
+   by year (the last year of a span), projects of the same year keep their order in P; the ruler, the position
+   readout and the captions name years.
+   w  the thumbnail's width in dot units, from its ratio (wider images get a wider slot) */
+const endYear = y => +String(y).match(/\d{4}/g).pop();
+const SURF = P.map((p, i) => ({p, i, yr:endYear(p.year)}))
+  .sort((a, b) => b.yr - a.yr || (a.p.date && b.p.date ? b.p.date.localeCompare(a.p.date) : a.i - b.i))
+  .map(({p, yr}) => {
+    const m = p.media[0], [rw, rh] = m.r.split('/').map(Number);
+    return {p, yr, title:p.title, r:m.r, src:m.src, w:Math.max(18, Math.min(30, Math.round(14 + 9 * rw / rh)))};
+  });
 const page = $('#s-words'), surf = $('#surf'), track = $('#track'), ruler = $('#ruler'), sread = $('#sread'), sheet = $('#sheet'), stmt = $('#stmt');
 /* the statement, one span per word (the wording itself is untouched): enter() lets the words rise straight up into
    their lines one after another, and leave() drops them back down the same way */
@@ -727,11 +831,9 @@ const sreadSet = swapper(sread, t => { const s = document.createElement('span');
 let sreadV = '';
 $('#scount').textContent = `(${String(SURF.length).padStart(2, '0')})`;
 SURF.forEach((s, i) => {
-  const d = new Date(s.date + 'T00:00:00');
-  s.d = d; s.mi = d.getFullYear() * 12 + d.getMonth();
   const f = document.createElement('figure'); f.className = 'si'; f.dataset.k = i;
-  f.innerHTML = `<div class="sm">${s.src ? `<img src="${s.src}" alt="${s.title}" loading="lazy">` : `<span>Image ${String(i + 1).padStart(2, '0')} · ${s.r.replace('/', ':')}</span>`}</div>
-    <figcaption><span>${s.title}</span><b>${MONTHS[d.getMonth()].slice(0, 3)} ${d.getDate()}, ${d.getFullYear()}</b></figcaption>`;
+  f.innerHTML = `<div class="sm${s.src ? ' img' : ''}">${s.src ? mediaTag(s.p.media[0], s.title, true) : `<span>${s.p.n} · ${s.r.replace('/', ':')}</span>`}</div>
+    <figcaption><span>${s.title}</span><b>${s.p.year}</b></figcaption>`;
   s.el = f; track.appendChild(f);
 });
 const T = {P:1, len:1, lo:0, cur:0, tgt:0, vel:0, fling:0, raf:0, items:[], nodes:[], rm:[]};
@@ -746,11 +848,11 @@ function fitHero(){
 /* ---------- the Surf Index engine (the mechanics of Better Off's "surf" carousel, rebuilt for this site) ----------
    - one target position (T.tgt), fed by the wheel, touch, mouse drag and the keys, and one rendered position (T.cur)
      that eases after it every frame: input never moves anything directly, so nothing jumps;
-   - one set of fragments, each wrapped on its own (like gsap's utils.wrap): its place on the timeline minus the
-     position, folded into a window one period (P) long that starts just off the left edge. A fragment that leaves on
+   - one set of entries, each wrapped on its own (like gsap's utils.wrap): its place on the timeline minus the
+     position, folded into a window one period (P) long that starts just off the left edge. An entry that leaves on
      one side re-enters on the other with the same gap; there is no copy of the row and no scroll reset;
-   - the ruler reads the same position: the ticks shift by the position modulo one unit, month markers and labels
-     fold through the same window as the fragments. Everything moves by transform only; the fragments themselves
+   - the ruler reads the same position: the ticks shift by the position modulo one unit, year markers and labels
+     fold through the same window as the entries. Everything moves by transform only; the entries themselves
      stay still on their line. */
 const wrapTo = (v, lo, len) => lo + (((v - lo) % len) + len) % len;
 /* ---------- the index bar ----------
@@ -768,9 +870,9 @@ const wrapTo = (v, lo, len) => lo + (((v - lo) % len) + len) % len;
    The elements are a recycled pool; impulses are kept by tick index, so a reused element never inherits another
    tick's animation. Everything runs in the Surf Index frame loop (surfLoop → paint), one writer per frame. */
 const tks = $('#ruler .tks');
-const BAR = {swell:4, lift:1.4, reach:1, month:2, atk:110, hold:0, dec:900, band:3};
+const BAR = {swell:4, lift:1.4, reach:1, start:2, atk:110, hold:0, dec:900, band:3};
 const BAR_T = BAR.atk + BAR.hold + BAR.dec;
-const TK = {els:[], st:new Map(), a:null, t:0, at:NaN, live:false, mo:new Map()};   /* mo: month-start ticks, by index within one row */
+const TK = {els:[], st:new Map(), a:null, t:0, at:NaN, live:false, mo:new Map()};   /* mo: the ticks a year starts on, by index within one row */
 const outCubic = x => 1 - (1 - x) ** 3;
 function buildTicks(){
   const n = Math.ceil(innerWidth / G.u) + 3;
@@ -813,8 +915,8 @@ function paintTicks(){
   TK.els.forEach((el, k) => {
     const j = j0 + k, d = Math.abs(j * u - A) / R;
     const p = d < 1 ? (1 - d * d) ** 2 : 0, s = st.get(j), e = s ? impulse(s, now) : 0;
-    /* a month starts on this tick: it stands a little taller than the rest (the row repeats every T.P) */
-    const base = TK.mo.has(((j % P) + P) % P) ? BAR.month : 1;
+    /* a year starts on this tick: it stands a little taller than the rest (the row repeats every T.P) */
+    const base = TK.mo.has(((j % P) + P) % P) ? BAR.start : 1;
     /* the impulse gives way to the peak, so the tick at the centre is never taller than the peak itself */
     const h = Math.max(base, 1 + BAR.swell * p + BAR.lift * e * (1 - p));
     el.style.transform = `translate3d(${(j * u - cur).toFixed(2)}px,0,0) scaleY(${h.toFixed(3)})`;
@@ -825,7 +927,7 @@ function layoutSurf(){
   const u = G.u, H = G.rows * u, vw = innerWidth, mob = vw <= 820, FH = H - T.st, m0 = G.mU * u;
   const gap = 2 * u, top = 3 * u, bottom = FH - 8 * u, cap = 2 * u, avail = Math.max(6 * u, bottom - top - cap);
   let x = m0, maxW = 0;
-  T.items = SURF.slice().sort((a, b) => b.d - a.d);
+  T.items = SURF.slice();                                      /* already newest first */
   T.items.forEach(s => {
     const [rw, rh] = s.r.split('/').map(Number);
     let w = s.w * u * (mob ? .8 : 1), h = w * rh / rw;
@@ -834,7 +936,7 @@ function layoutSurf(){
     maxW = Math.max(maxW, s.pw); x += s.pw + gap;
   });
   T.P = x - m0;                                                  /* one full row, its last gap included */
-  /* the window starts one fragment off the left edge; a short index that cannot fill it repeats (k copies) */
+  /* the window starts one entry off the left edge; a short index that cannot fill it repeats (k copies) */
   T.lo = -(maxW + gap);
   const k = Math.max(1, Math.ceil((vw - T.lo) / T.P));
   T.len = k * T.P;
@@ -844,7 +946,7 @@ function layoutSurf(){
   const groups = [];
   T.items.forEach(s => {
     const g = groups[groups.length - 1];
-    if (g && g.mi === s.mi) g.end = s.x + s.pw; else groups.push({mi:s.mi, start:s.x, end:s.x + s.pw});
+    if (g && g.yr === s.yr) g.end = s.x + s.pw; else groups.push({yr:s.yr, start:s.x, end:s.x + s.pw});
   });
   for (let c = 0; c < k; c++){
     const off = c * T.P;
@@ -854,12 +956,12 @@ function layoutSurf(){
       el.style.width = s.pw + 'px'; el.firstElementChild.style.height = s.ph + 'px';
       T.nodes.push({el, x:s.x + off, y:s.y});
     });
-    /* each month begins on a tick of the bar, in the gap before its first fragment: that tick stands taller
-       (paintTicks) and the month's name sits centred under it, the year on the first. */
+    /* each year begins on a tick of the bar, in the gap before its first entry: that tick stands taller
+       (paintTicks) and the year sits centred under it */
     groups.forEach((g, i) => {
-      const mo = g.mi % 12, lab = i ? MONTHS[mo] : `${MONTHS[mo]} ${Math.floor(g.mi / 12)}`, x = g.start - gap / 2 + off;
+      const x = g.start - gap / 2 + off;
       const ml = document.createElement('span');
-      ml.className = 'ml cap'; ml.textContent = lab;
+      ml.className = 'ml cap'; ml.textContent = g.yr;
       ruler.append(ml);
       if (!c){ const P = Math.round(T.P / u), j = Math.round(x / u); TK.mo.set(((j % P) + P) % P, j); }
       T.rm.push({el:ml, x, c:' translateX(-50%)', seam:!i && !c});
@@ -877,7 +979,7 @@ function paint(){
   const q = Math.min(1, Math.max(0, surfY() / Math.max(1, T.rise)));
   sheet.style.transform = `translateY(${Math.round(T.rise * (1 - q))}px)`;
   const cur = T.cur, u = G.u;
-  /* the fragments sit still on one line, as before: they only travel sideways */
+  /* the entries sit still on one line, as before: they only travel sideways */
   for (const n of T.nodes){
     const x = wrapTo(n.x - cur, T.lo, T.len);
     n.el.style.transform = `translate3d(${x.toFixed(2)}px,${n.y}px,0)`;
@@ -885,14 +987,14 @@ function paint(){
   paintTicks();
   for (const r of T.rm){
     const rx = wrapTo(r.x - cur, T.lo, T.len);
-    /* the first month at the very start of the index: its tick is at the left edge, so its name starts there
+    /* the first year at the very start of the index: its tick is at the left edge, so its name starts there
        rather than centring under it (half of it would be off screen); from the second time round it centres */
     const c = r.seam && rx <= r.x - cur + 1 ? '' : r.c;
     r.el.style.transform = `translate3d(${rx.toFixed(2)}px,0,0)${c}`;
   }
   const m0 = G.mU * u, x = m0 + wrapTo(cur + G.cx - m0, 0, T.P);
-  const it = T.items.find(s => x < s.x + s.pw + u) || T.items[0], mm = it.mi;
-  const txt = `${MONTHS[mm % 12]} ${Math.floor(mm / 12)}`;
+  const it = T.items.find(s => x < s.x + s.pw + u) || T.items[0];
+  const txt = it.p.year;                                        /* the year of the project at the centre, a span in full */
   if (sreadV !== txt){ sreadV = txt; sreadSet(txt); }
 }
 /* the rendered position eases toward the target; a released swipe or drag keeps gliding and slows down */
@@ -941,7 +1043,7 @@ surf.addEventListener('pointermove', e => {
 });
 const endDrag = () => { if (!drag) return; T.fling = drag.v; drag = null; surf.classList.remove('drag'); };
 surf.addEventListener('pointerup', endDrag); surf.addEventListener('pointercancel', endDrag);
-/* a click (not a drag or a swipe) on a fragment opens it in the viewer; copies in the loop open their original */
+/* a click (not a drag or a swipe) on an entry opens it in the viewer; copies in the loop open their original */
 let tap = null;
 surf.addEventListener('pointerdown', e => { const si = e.target.closest('.si'); tap = si ? {x:e.clientX, y:e.clientY, si} : null; });
 surf.addEventListener('pointermove', e => { if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 6) tap = null; });
@@ -968,24 +1070,11 @@ function toWork(){
   });
 }
 
-/* ---------- 3 · project archive ---------- */
-const P = [
-  ['Project One','Visual Identity','2026',['16/10','4/5','16/9','1/1']],
-  ['Project Two','Editorial','2026',['4/5','3/2','4/5','16/9']],
-  ['Project Three','Campaign','2025',['3/2','16/9','4/5']],
-  ['Project Four','Motion Design','2025',['16/9','16/9','21/9','1/1']],
-  ['Project Five','Experimental Design','2025',['1/1','4/5','3/2']],
-  ['Project Six','Typography','2024',['3/4','16/10','3/4','16/9']],
-  ['Project Seven','Packaging','2024',['4/3','1/1','4/5']],
-  ['Project Eight','Web Design','2024',['21/9','16/10','16/9']],
-  ['Project Nine','Exhibition','2023',['2/3','3/2','16/9','2/3']],
-  ['Project Ten','Art Direction','2023',['5/4','4/5','16/9']]
-].map(([t, c, y, m], i) => ({n:String(i + 1).padStart(3, '0'), t, c, y, m}));
-const LOREM = ['Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.', 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.'];
+/* ---------- 3 · project archive ---------- (its projects are P, above) */
 const idx = $('#index'), pane = $('#pane');
 let ci = -1, view = 'project', ptok = 0;
 root.style.setProperty('--n', P.length);
-idx.innerHTML = P.map((p, i) => `<li><button data-i="${i}"><span><span class="n">${p.n}</span><span class="t">${p.t}</span></span><span><span class="c">${p.c}</span><span>${p.y}</span></span></button></li>`).join('');
+idx.innerHTML = P.map((p, i) => `<li><button data-i="${i}" title="${p.title}"><span><span class="n">${p.n}</span><span class="t">${p.title}</span></span><span><span class="c">${p.type}</span><span>${p.year}</span></span></button></li>`).join('');
 idx.addEventListener('click', e => { const b = e.target.closest('button'); if (b && !busy) select(+b.dataset.i); });
 /* now: set the row without animating, when the archive's entrance is about to bring it in anyway */
 function barWork(now){
@@ -993,22 +1082,22 @@ function barWork(now){
   setCells([
     '',
     info ? '' : `<b>${p.n}</b><span class="nav"><button data-act="prev">← Prev</button><button data-act="next">Next →</button></span>`,
-    info ? '' : `<span>${p.t}<br>${p.c}</span>`,
-    info ? '' : `<span>Role placeholder<br>${p.y}<br><button data-act="det">Details ↓</button></span>`
+    info ? '' : `<span>${p.title}<br>${p.type}</span>`,
+    info ? '' : `<span>${p.role}<br>${p.year}<br><button data-act="det">Details ↓</button></span>`
   ], now);
 }
-/* the project detail panel: description, information list and the closing row. The archive and the
-   Surf Index viewer both build theirs from these two pieces */
+/* the project detail panel: description (left out while there is none), information list and the closing row.
+   The archive and the Surf Index viewer both build theirs from these pieces */
 const detailHTML = (text, rows, id) => `<div class="g3 pd"${id ? ` id="${id}"` : ''}>
-    <div class="tx">${text.map(t => `<p>${t}</p>`).join('')}</div>
+    ${text && text.length ? `<div class="tx">${text.map(t => `<p>${t}</p>`).join('')}</div>` : ''}
     <dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
   </div>`;
 const pendHTML = (top, next) => `<div class="pend"><button data-top>${top}</button><button data-go="1">${next}</button></div>`;
 const projectHTML = i => {
   const p = P[i], nx = P[(i + 1) % P.length];
-  return `<div class="stack">${p.m.map((r, j) => `<div class="ph" style="--r:${r.replace('/', ' / ')}"><span>${p.n} — media ${j + 1} · ${r.replace('/', ':')}</span></div>`).join('')}</div>
-  ${detailHTML(LOREM, [['Type', p.c], ['Year', p.y], ['Client', 'Client name'], ['Credits', 'Collaborators']], 'det')}
-  ${pendHTML('↑ Close details', `Next — ${nx.n} ${nx.t} →`)}`;
+  return `<div class="stack">${p.media.map((m, j) => `<div class="ph${m.src ? ' img' : ''}" style="--r:${m.r.replace('/', ' / ')}">${m.src ? mediaTag(m, `${p.title}, ${j + 1}`, j > 0) : `<span>${p.n} — media ${j + 1} · ${m.r.replace('/', ':')}</span>`}</div>`).join('')}</div>
+  ${detailHTML(p.text ? [p.text] : [], infoRows(p), 'det')}
+  ${pendHTML('↑ Close details', `Next — ${nx.n} ${nx.title} →`)}`;
 };
 /* one project replaces another: what is on screen falls away, then the new project rises in its place */
 const paneParts = () => all('.ph, .pd, .pend', pane).filter(seen);
@@ -1083,27 +1172,22 @@ function enterWork(){ if (ci < 0) select(0, true); }
 
 /* ---------- 2.4 · Surf Index viewer ----------
    Opens over the Surf Index, which stays exactly where it was underneath (nothing in it is reset), and is filled
-   from the clicked entry of SURF: its images on the left, the archive's detail panel (detailHTML / pendHTML) on the right. */
+   from the clicked project: all of its media on the left, the archive's detail panel (detailHTML / pendHTML) on the right. */
 const V = {open:false, k:-1, i:0, n:0, tok:0, from:null, el:$('#viewer')};
-const vg = V.el.querySelector('.vg'), vi = V.el.querySelector('.vi'), vsrc = V.el.querySelector('.vsrc');
+const vg = V.el.querySelector('.vg'), vi = V.el.querySelector('.vi');
 const two = n => String(n).padStart(2, '0');
-const media = s => [{r:s.r, src:s.src}, ...(s.more || []).map(x => typeof x === 'string' ? {r:x, src:''} : x)];
-const longDate = d => `${MONTHS[d.getMonth()].slice(0, 3)} ${d.getDate()}, ${d.getFullYear()}`;
-const host = url => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch (_) { return url; } };
 function fillViewer(k){
-  const s = SURF[k], ms = media(s), nk = (k + 1) % SURF.length, mo = MONTHS[s.d.getMonth()];
+  const s = SURF[k], p = s.p, ms = p.media, nk = (k + 1) % SURF.length;
   V.k = k; V.n = ms.length; V.i = 0;
   vg.classList.toggle('more', V.n > 1);
   vg.innerHTML = ms.map((m, j) => `<figure class="vf" data-j="${j}">
       <span class="vn dim">${V.n > 1 ? `${two(j + 1)} / ${two(V.n)}` : '&nbsp;'}</span>
-      <div class="ph${m.src ? ' img' : ''}">${m.src ? `<img src="${m.src}" alt="${s.title}, image ${j + 1}">` : `<span>${two(k + 1)} — image ${j + 1} · ${m.r.replace('/', ':')}</span>`}</div>
-      <figcaption class="cap">${s.title} (${mo})</figcaption></figure>`).join('');
-  vi.innerHTML = `<div class="vh cap"><span>${s.note}</span><span class="dim">(${mo})</span></div>
-    <h3>${s.title}</h3>
-    ${detailHTML(s.text || LOREM, [['Index', `${two(k + 1)} / ${two(SURF.length)}`], ['Date', longDate(s.d)], ['Images', two(V.n)], ['Source', s.source ? host(s.source) : '—']])}
-    ${pendHTML('↑ Back to top', `Next — ${two(nk + 1)} ${SURF[nk].title} →`)}`;
-  vsrc.hidden = !s.source;
-  if (s.source) vsrc.href = s.source; else vsrc.removeAttribute('href');
+      <div class="ph${m.src ? ' img' : ''}">${m.src ? mediaTag(m, `${p.title}, ${j + 1}`) : `<span>${p.n} — media ${j + 1} · ${m.r.replace('/', ':')}</span>`}</div>
+      <figcaption class="cap">${p.title} (${p.year})</figcaption></figure>`).join('');
+  vi.innerHTML = `<div class="vh cap"><span>${p.n}</span><span class="dim">(${p.year})</span></div>
+    <h3${viAttr(p.title)}>${p.title}</h3>
+    ${detailHTML(p.text ? [p.text] : [], infoRows(p))}
+    ${pendHTML('↑ Back to top', `Next — ${SURF[nk].p.n} ${SURF[nk].title} →`)}`;
   vi.scrollTop = 0; V.el.scrollTop = 0;
   layoutViewer();
 }
@@ -1112,7 +1196,7 @@ function layoutViewer(){
   if (V.k < 0) return;
   const u = G.u, mob = innerWidth <= 820, gw = mob ? innerWidth : vg.clientWidth, H = G.rows * u, one = V.n < 2;
   const bw = gw * (one ? (mob ? .84 : .78) : (mob ? .74 : .68)), bh = snap(H * (mob ? .42 : .52));
-  const ms = media(SURF[V.k]), figs = [...vg.children];
+  const ms = SURF[V.k].p.media, figs = [...vg.children];
   const ws = ms.map((m, j) => {
     const [rw, rh] = m.r.split('/').map(Number);
     let w = bw, h = w * rh / rw;
@@ -1143,7 +1227,7 @@ vg.addEventListener('click', e => {
 /* the viewer's text follows the same language: its white ground fades in, then "Close", the images and the detail
    panel rise into place; on closing they fall away first and the ground fades after them */
 const vx = V.el.querySelector('.vx');
-const vParts = () => [vx, vsrc.hidden ? null : vsrc, vg, ...[...vi.children].filter(seen)].filter(Boolean);
+const vParts = () => [vx, vg, ...[...vi.children].filter(seen)].filter(Boolean);
 function openViewer(k, from){
   if (V.open || busy || stage !== 's-words') return;
   V.open = true; V.from = from || null; ++V.tok;
