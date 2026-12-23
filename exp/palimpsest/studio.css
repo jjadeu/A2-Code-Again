@@ -35,9 +35,6 @@ html:has(.viewer[open]) {overflow:hidden}
 @media(max-width:1000px) {.viewer {padding-left:70px}}
 @media(max-width:700px) {.viewer {padding:26px 22px 30px} .viewer[open] {grid-template-columns:minmax(0,1fr); align-content:center; gap:30px} .stage {width:100%}}
 .studio .stage {aspect-ratio:1.6}
-.easel {position:absolute; inset:0; background:var(--grain) var(--cream); box-shadow:0 1px 0 rgb(26 13 11 / .3), .6vw 1.2vw 2.4vw rgb(0 0 0 / .45); rotate:-.6deg}
-.easel .canvas {position:absolute; inset:clamp(10px,1.4vw,22px)}
-.easel canvas {display:block; width:100% !important; height:100% !important}
 .studio .tools {display:flex; flex-wrap:wrap; gap:.2em 1.6em; margin-top:.4em}
 .studio .tools button {font:normal clamp(30px,2.5vw,40px)/1.2 var(--note); color:#EFE6D8; transition:opacity .3s}
 .studio .tools button:disabled {opacity:.45; cursor:progress}

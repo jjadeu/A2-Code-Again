@@ -8,6 +8,8 @@ The portfolio of jaygerspencer, told as one continuous journey:
 4. **Works**: the project archive, with a fixed index of the 12 projects and a scrolling page for each.
 5. **Experience**: experiments, one row each (title, text, the work, information). Palimpsest and Do It live here. A project marked `exp:true` moves from Works to Experience; the Surf Index shows both. A piece with `live:` (a path to its own page) opens full screen when its frame is clicked, so it can be tried: Palimpsest runs from `exp/palimpsest/` (the Generative Forest studio: `js/` holds the generator and studio files, `studio.css` its look in the portfolio's type and colours). Open `exp/palimpsest/index.html` on its own to run it alone. Do It runs from `exp/do-it/`: the original p5.js piece, with `portfolio.css` and `portfolio.js` fitting its menus and closing to the portfolio (p5.js and IBM Plex Mono load from the web). `fresh:true` drops a piece when it closes, so its sound stops and it starts from the beginning next time; `dark:true` gives it a black ground and a white "Close".
 
+On a phone the navigation folds into one "menu" button that opens the three sections.
+
 Everything is in a single `index.html` (vanilla HTML/CSS/JS, no build step). Open it in a browser, or serve the folder with any static host such as GitHub Pages.
 
 ## Editing projects
@@ -36,7 +38,7 @@ media:[{src:'assets/works/001/01.jpg', r:'1600/1000'}, {src:'assets/works/001/02
 
 `r` is the file's own width / height. Images are never cropped. A `.mp4` plays as a muted loop. An entry without `src` (made with `box('4/5')`) shows a blue placeholder box of that ratio.
 
-In Works the first item is the largest and leads the layout. If a project has videos, they always come first, before every image; the rest keep their order. Each item is numbered (`01 / 09`) in that order. Add `near:true` to an entry to show it small and close beside the item before it, for example `{src:'assets/works/003/02.png', r:'1948/1828', near:true}`. `big:true` shows an item alone and larger, and `side:'l'` or `side:'r'` puts it against the left or right edge.
+In Works the first item is the largest and leads the layout. If a project has videos, they always come first, before every image; the rest keep their order. Each item is numbered (`01 / 09`) in that order. Add `near:true` to an entry to show it small and close beside the item before it, for example `{src:'assets/works/003/02.webp', r:'1948/1828', near:true}`. `big:true` shows an item alone and larger, and `side:'l'` or `side:'r'` puts it against the left or right edge.
 
 Every project has its files in `assets/works/`. They are web copies: images at most 2400 px on the longest side, videos re-encoded at 1280 px without sound.
 
