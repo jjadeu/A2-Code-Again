@@ -1,0 +1,730 @@
+/* =========================================================
+   Do It — style.css
+   ========================================================= */
+
+/* ---------- Settings ---------- */
+:root {
+  --quote-font: "IBM Plex Mono", "Courier New", monospace;   /* menus, buttons, hints */
+  --text-font: "IBM Plex Mono", "Courier New", monospace;    /* the code text */
+  --code-size: clamp(13px, 0.95vw, 21px);   /* size of the code document */
+  --quote-color: #ffffff;
+  --margin: 12.5vw;      /* left + right margin of the info layer */
+}
+
+/* ---------- Page ---------- */
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--text-font);
+  background: #000;          /* black behind everything until the canvas draws */
+}
+
+/* no scrollbar: otherwise it appears when the page unlocks and the right side jumps */
+html {
+  scrollbar-width: none;        /* Firefox */
+}
+html::-webkit-scrollbar {
+  display: none;                /* Chrome, Opera, Edge, Safari */
+}
+
+/* Buttons and fields don't inherit the font on their own */
+button,
+input {
+  font-family: inherit;
+}
+
+/* no scrolling during the intro, the quote animation, or with INFORMATION open */
+body.locked,
+body.hold,
+body.info-open {
+  overflow: hidden;
+}
+
+/* ---------- p5 canvas = fixed background ---------- */
+/* fixed: it stays still while the text scrolls over it */
+.p5Canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  display: block;
+}
+
+/* SCROLL hint, bottom centre */
+.scroll-hint {
+  position: fixed;
+  z-index: 2;
+  bottom: 14px;                       
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 2px 0;
+  font-family: var(--quote-font);
+  font-size: 0.85rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--quote-color);
+  opacity: 0;                         /* shown by quote.js when the burn is done */
+  transition: opacity 1.2s ease;
+}
+
+.scroll-hint.visible {
+  opacity: 0.8;
+}
+
+/* ---------- Top menu: HOME / INFORMATION ---------- */
+/* Hidden while the intro burns; quote.js adds .visible when scrolling is unlocked */
+.top-nav {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 1.2s ease, visibility 0s 1.2s;
+}
+
+.top-nav.visible {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1.2s ease;
+}
+
+.top-nav {
+  position: fixed;
+  top: 14px;
+  left: 16px;                  
+  z-index: 30;                  
+  display: flex;
+  gap: 48px;
+}
+
+/* ---------- SKIP button (created in sketch.js) ---------- */
+.skip-btn {
+  position: fixed;
+  right: 16px;
+  bottom: 14px;
+  z-index: 10;
+}
+
+/* ---------- Text buttons: SKIP, HOME, INFORMATION, CUSTOMIZE, SOUND ---------- */
+.ui-link {
+  position: relative;          
+  opacity: 0.8;                
+}
+
+.skip-btn,
+.ui-link {
+  padding: 2px 0;
+  background: none;
+  border: none;
+  font-family: var(--quote-font);
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--quote-color);
+  text-shadow: 0 0 12px rgba(0, 0, 0, 0.35);   /* stays readable over the bright fire */
+  cursor: pointer;
+  transition: opacity 0.8s ease, filter 0.8s ease, transform 0.8s ease;
+}
+
+/* hover = letter scramble (quote.js) */
+
+/* SKIP leaving: blur, float up, fade out */
+.skip-btn.gone {
+  opacity: 0;
+  filter: blur(8px);
+  transform: translateY(-28px);
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.8s ease, filter 0.8s ease, transform 0.8s ease, visibility 0s 0.8s;
+}
+
+/* ---------- Bottom left: CUSTOMIZE + keyboard hints ---------- */
+/* shown after the intro (quote.js adds .visible) */
+.tools {
+  position: fixed;
+  left: 16px;
+  bottom: 14px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s ease, visibility 0s 0.6s;
+}
+
+.tools.visible {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.6s ease;
+}
+
+.custom-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s ease, visibility 0s 0.6s;
+}
+
+.custom-wrap.visible {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.6s ease;
+}
+
+/* menu above CUSTOMIZE: lines fly up and fade in one by one */
+.custom-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 14px;
+  pointer-events: none;
+}
+
+.custom-panel.open {
+  pointer-events: auto;
+}
+
+.custom-item {
+  margin: 0;
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateY(14px);
+  transition: opacity 0.4s ease, filter 0.4s ease, transform 0.4s ease;
+  transition-delay: calc((6 - var(--i, 0)) * 40ms);   /* closing: top line leaves first */
+}
+
+.custom-panel.open .custom-item {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition-delay: calc(var(--i, 0) * 60ms);          /* opening: bottom line comes first */
+}
+
+.custom-label {
+  margin-top: 6px;
+  font-family: var(--quote-font);
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.8);     /* not opacity: that would show it while the menu is closed */
+}
+
+.color-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Colour square: opens the glass colour picker */
+.swatch {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+}
+
+.hex {
+  width: 8ch;
+  padding: 2px 0;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+  background: none;
+  font-family: var(--quote-font);
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--quote-color);
+  outline: none;
+}
+
+/* slider rows: label + % on top, LOW — slider — HIGH below */
+.speed-head,
+.speed-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 300px;
+}
+
+.speed-head .custom-label {
+  margin-top: 6px;
+}
+
+#speed-value,
+.slider-value,
+.speed-end {
+  font-family: var(--quote-font);
+  font-size: 0.85rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--quote-color);
+}
+
+#speed-value,
+.slider-value {
+  margin-top: 6px;
+}
+
+.speed-end {
+  opacity: 0.6;
+}
+
+/* Thin line + round light-grey knob */
+.slider {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 16px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+}
+.slider::-webkit-slider-runnable-track { height: 1px; background: rgba(255, 255, 255, 0.35); }
+.slider::-moz-range-track { height: 1px; background: rgba(255, 255, 255, 0.35); }
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -6.5px;
+  border: none;
+  border-radius: 50%;
+  background: #c9c9cf;
+}
+.slider::-moz-range-thumb { width: 14px; height: 14px; border: none; border-radius: 50%; background: #c9c9cf; }
+
+/* Press P / S / R hints, not clickable */
+.shot-hint {
+  margin: 0;
+  padding: 0;
+  line-height: 1.5;               /* spacing between the Press lines */
+  font-family: var(--quote-font);
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--quote-color);
+  opacity: 0.8;
+}
+
+/* ---------- Colour picker (glass, rounded) ---------- */
+.picker {
+  position: fixed;
+  z-index: 15;
+  width: 220px;
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0s 0.25s;
+}
+
+.picker.open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.25s ease;
+}
+
+/* saturation → , brightness ↑ ; hue set by quote.js */
+.picker-sv {
+  position: relative;
+  height: 150px;
+  border-radius: 10px;
+  background:
+    linear-gradient(to top, #000, transparent),
+    linear-gradient(to right, #fff, var(--hue-color, #f00));
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.picker-hue {
+  position: relative;
+  height: 12px;
+  margin-top: 12px;
+  border-radius: 6px;
+  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  cursor: pointer;
+  touch-action: none;
+}
+
+.picker-dot,
+.picker-hue-dot {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+.picker-hue-dot {
+  top: 50%;
+}
+
+/* ---------- Text panels ---------- */
+/* empty block that makes the page tall enough to scroll (height from quote.js) */
+.scroll-track {
+  width: 1px;
+}
+
+/* every panel is fixed over the canvas */
+.panel {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.panel p,
+.panel h1 {
+  position: absolute;
+  margin: 0;
+  font-family: var(--text-font);
+  color: var(--quote-color);
+}
+
+/* ---------- Typed text ---------- */
+/* every character is a span (quote.js). Hidden ones keep their space, so lines never jump */
+.sec .ch,
+.final .ch {
+  position: relative;
+  visibility: hidden;
+}
+
+.sec .ch.on,
+.final .ch.on {
+  visibility: visible;
+}
+
+/* dark grey highlight per character; <mark> = black; no highlight on the indent (.sp) */
+.sec .ch.on:not(.sp) {
+  background: rgba(38, 38, 42, 0.88);
+}
+
+.sec mark {
+  background: none;
+  color: inherit;
+}
+
+.sec mark .ch.on:not(.sp) {
+  background: #000;
+}
+
+/* code syntax is dark grey, the words stay white */
+.sec .syn {
+  color: #6c6c72;
+}
+
+/* the code blocks */
+.sec .code {
+  font-weight: 400;
+  line-height: 1.4;
+  white-space: pre;
+}
+
+/* cursor on the next character: a glyph while typing, a blinking block when idle */
+.sec .ch.cur::after,
+.final .ch.cur::after {
+  content: attr(data-g);
+  visibility: visible;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1ch;
+  height: 100%;
+  background: #fff;
+  color: #000;
+  text-align: center;
+}
+
+.sec .ch.cur.idle::after,
+.final .ch.cur.idle::after {
+  content: "";
+  animation: blink 1s steps(1) infinite;
+}
+
+/* finished: cursor after the last character */
+.sec .ch.cur.end::after,
+.final .ch.cur.end::after {
+  left: 100%;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+.sec .type {
+  position: absolute;
+  margin: 0;
+  font-family: var(--text-font);
+  color: var(--quote-color);
+}
+
+/* ---------- One continuous document ---------- */
+/* the inner block is moved up by quote.js, so the line being typed stays mid-screen */
+.stream {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.stream-inner {
+  padding: 7vh 0 60vh 3vw;   /* starts writing at the top, close to the left edge */
+  will-change: transform;
+}
+
+/* sections are blocks in the flow, one under the other */
+.stream .sec.panel {
+  position: relative;
+  inset: auto;
+  margin-bottom: 9vh;
+}
+
+.stream .sec .type {
+  position: relative;
+  display: block;
+}
+
+.sec .code {
+  font-size: var(--code-size);
+}
+
+/* the quote: blue selection → +6px × 3 → black (quote.js) */
+.sec .title {
+  margin: 1.4em 0 0.35em;
+  white-space: nowrap;          /* lines break only at the <br> in index.html */
+  font-size: var(--code-size);
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.sec .title.g1 { font-size: calc(var(--code-size) + 6px); }
+.sec .title.g2 { font-size: calc(var(--code-size) + 12px); }
+.sec .title.g3,
+.sec .title.released { font-size: calc(var(--code-size) + 18px); }
+
+/* citation under the quote, in the same grey as the code */
+.sec .cite {
+  margin: 0 0 1.45em;           /* one empty line before the code below */
+  font-size: var(--code-size);
+  line-height: 1.45;
+  color: #6c6c72;
+}
+
+/* links: hover turns the highlight blue */
+.sec a.link {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  pointer-events: auto;         /* the text layer ignores the mouse, links don't */
+}
+
+.sec a.link:hover .ch.on:not(.sp),
+.sec .title a.link:hover .ch.on {
+  background: #2f6fde;
+}
+
+/* blue selection, like dragging the mouse */
+.sec .title .ch.on.sel {
+  background: #2f6fde;
+}
+
+/* mouse released: black highlight */
+.sec .title.released .ch.on {
+  background: #000;
+}
+
+/* lines that reach the top margin delete themselves, last character first */
+.sec .ch.gone {
+  visibility: hidden !important;
+}
+
+/* "Taking the mic has a cost.": top right */
+.panel .final {
+  position: absolute;
+  margin: 0;
+  right: 5vw;
+  top: 7vh;
+  font-family: var(--text-font);
+  font-size: clamp(16px, 1.6vw, 36px);
+  font-weight: 700;
+  color: var(--quote-color);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* black highlight, spaces included (one bar) */
+.panel .final .ch.on {
+  background: #000;
+}
+
+/* ---------- Small technical marks ---------- */
+.marks {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  font-family: var(--text-font);
+  font-size: 11px;
+  color: #fff;
+}
+
+.marks.visible {
+  opacity: 1;
+}
+
+.marks span {
+  position: absolute;
+  opacity: 0.6;
+  white-space: pre;
+}
+
+.marks span.flicker {
+  animation: flicker 7s steps(1) infinite;
+}
+
+@keyframes flicker {
+  0%, 100% { opacity: 0.6; }
+  41% { opacity: 0.15; }
+  42% { opacity: 0.6; }
+  77% { opacity: 0.3; }
+  78% { opacity: 0.6; }
+}
+
+/* ---------- Information layer ---------- */
+/* grey glass layer, opened by INFORMATION */
+.info {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow-y: auto;
+  background: rgba(70, 70, 70, 0.45);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0s 0.4s;
+}
+
+.info.open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.4s ease;
+}
+
+.info-list {
+  display: grid;
+  grid-template-columns: 20vw 1fr;
+  gap: 1.4vw 3vw;
+  margin: 14vh var(--margin) 10vh;
+  font-family: var(--text-font);
+  font-size: 1.15vw;
+  line-height: 1.35;
+  color: var(--quote-color);
+}
+
+.info-list dt {
+  opacity: 0.65;
+}
+
+.info-list dd {
+  margin: 0;
+}
+
+/* ---------- Start screen ---------- */
+.start {
+  position: fixed;
+  inset: 0;
+  z-index: 60;                  
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+  transition: opacity 0.8s ease, visibility 0s 0.8s;
+}
+
+.start.gone {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.start-line {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  font-family: var(--quote-font);
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--quote-color);
+}
+
+.start-btn {
+  padding: 6px 0;
+  border: none;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  cursor: default;
+}
+
+.start-btn.ready {
+  cursor: pointer;
+}
+
+/* blinking block cursor after the text */
+.start-cursor {
+  display: inline-block;
+  width: 0.65em;
+  height: 1.15em;
+  margin-left: 0.1em;
+  background: var(--quote-color);
+  animation: blink 1s steps(1) infinite;
+}
+
+/* ---------- SOUND: ON - OFF, top right ---------- */
+.sound-switch {
+  position: fixed;
+  top: 14px;                    
+  right: 16px;                  
+  z-index: 30;
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  font-family: var(--quote-font);
+  font-size: 0.85rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--quote-color);
+  opacity: 0.8;
+}
+
+.sound-switch .ui-link {
+  opacity: 1;
+  font-weight: 400;
+}
+
+/* the current choice */
+.sound-switch .sound-opt.is-on {
+  font-weight: 700;
+}

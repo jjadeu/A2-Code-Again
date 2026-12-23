@@ -1,0 +1,39 @@
+/* Do It inside the portfolio. The work (fire, colour field, typed code) keeps its look; its menus and hints
+   follow the portfolio (../../index.html): PP Neue Montreal at 12/14, no tracking or capitals, on its columns.
+   --u, --m, --cw and --g are copied from the portfolio's grid by portfolio.js. */
+@font-face {font-family:'PP Neue Montreal'; src:url('../../assets/fonts/PPNeueMontreal-Regular.otf') format('opentype'); font-weight:400; font-display:swap}
+@font-face {font-family:'PP Neue Montreal'; src:url('../../assets/fonts/PPNeueMontreal-Semibold.otf') format('opentype'); font-weight:600 700; font-display:swap}
+:root {--u:14px; --m:28px; --cw:168px; --g:14px; --quote-font:'PP Neue Montreal', sans-serif}
+.skip-btn, .ui-link, .scroll-hint, .custom-label, .hex, #speed-value, .slider-value, .speed-end, .shot-hint, .start-line, .sound-switch {
+  font-size:12px; line-height:var(--u); font-weight:400; letter-spacing:0; text-transform:none}
+.skip-btn, .ui-link, .scroll-hint {padding:0}
+/* white type stays readable on the pale colours: the dark highlight the piece already sets behind its code */
+.top-nav button, .sound-switch, .skip-btn, .scroll-hint, .shot-hint, .custom-label, .hex, .slider-value, .speed-end, #btn-customize {background:rgba(38,38,42,.88); text-shadow:none}
+.top-nav, .top-nav button, .sound-switch, .skip-btn, .scroll-hint, .shot-hint, .speed-end, #btn-customize {opacity:1}
+.top-nav:not(.visible), .scroll-hint:not(.visible), .skip-btn.gone {opacity:0}
+.top-nav {top:var(--u); left:var(--m); display:grid; grid-template-columns:repeat(2, var(--cw)); gap:var(--g); justify-items:start}
+.top-nav button {white-space:nowrap}
+.stream-inner {padding-left:var(--m)}
+.embedded .top-nav {left:calc(var(--m) + var(--cw) + var(--g))}      /* the portfolio's "Close" has the first column */
+.sound-switch {top:var(--u); right:var(--m); gap:.35em}
+.sound-switch .sound-opt.is-on {font-weight:600}
+.skip-btn {right:var(--m); bottom:calc(var(--u) * 2)}
+.tools {left:var(--m); bottom:calc(var(--u) * 2)}
+.scroll-hint {bottom:calc(var(--u) * 2)}
+.start-cursor {width:7px; height:12px}
+.info-list {grid-template-columns:auto minmax(0,1fr); gap:0 calc(var(--u) * 2); max-width:calc(var(--u) * 52); margin:calc(var(--u) * 8) var(--m); font:400 12px/var(--u) var(--quote-font); box-shadow:inset 0 1px rgba(255,255,255,.3)}
+.info-list dt, .info-list dd {padding:calc(var(--u) / 2) 0; border-bottom:1px solid rgba(255,255,255,.3)}
+.info-list dt {opacity:1; color:rgba(255,255,255,.65)}
+/* no keyboard: no keyboard hints */
+@media (hover:none) {.shot-hint {display:none}}
+/* phones: the widest code line (56 characters) fits, and the quote wraps */
+@media (max-width:820px) {
+  :root {--code-size:min(13px, calc((100vw - 6vw) / 35))}
+  .top-nav {display:flex}
+  .stream-inner {padding-left:3vw}
+  .sec .title {white-space:normal; padding-right:3vw}
+  .sec .title br {display:none}
+  .sec .title.g1 {font-size:calc(var(--code-size) + 3px)}
+  .sec .title.g2 {font-size:calc(var(--code-size) + 6px)}
+  .sec .title.g3, .sec .title.released {font-size:calc(var(--code-size) + 9px)}
+}

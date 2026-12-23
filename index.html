@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Designer portfolio</title>
+<!-- the tab icon: the J of the title font (Bugrino), as an outline; black on a light tab, white on a dark one -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-150 -750 800 800'%3E%3Cstyle%3Epath{fill:%23000}@media (prefers-color-scheme:dark){path{fill:%23fff}}%3C/style%3E%3Cpath d='M61 0L440 0L444-4L444-696L440-700L373-700L369-696L369-153C369-101 341-73 287-73L209-73C157-73 128-101 128-153L128-221L124-225L61-225L57-221L57-4Z'/%3E%3C/svg%3E">
 <meta name="claude:search" content="An interactive designer portfolio told as a short journey: a guessing game on a personality map with four musician axes, text that rises and falls between sections, a rolling kinetic type introduction, an oversized typographic statement, a horizontally scrolling Surf Index timeline of projects, and a black editorial project archive. Everything sits on one dot grid with five equal columns. Experimental personal website, interactive autobiography.">
 <style>
 @font-face{font-family:'Bugrino';src:url(assets/fonts/BugrinoTrial-Regular.otf) format('opentype');font-weight:400;font-display:swap}
@@ -48,44 +50,44 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #bar{position:fixed;left:0;top:var(--u);z-index:75;line-height:var(--u);pointer-events:none;transition:color .6s}
 #bar>*{pointer-events:auto;justify-self:start;white-space:nowrap;opacity:.45;transition:opacity .2s}
 #bar button:hover,#bar .on{opacity:1}
-#bar .off{opacity:.2;cursor:default}
-#bar>.b3,#bar>.b4,#bar>.b5{transition:opacity .6s,visibility .6s}
+#bar>.b4,#bar>.b5{transition:opacity .6s,visibility .6s}
 /* the map is the first question: only the name shows until the visitor has answered */
-body[data-s=s-map] #bar>.b3,body[data-s=s-map] #bar>.b4,body[data-s=s-map] #bar>.b5{opacity:0;visibility:hidden}
-#bar .b1{grid-column:1/span 2}#bar .b3{grid-column:3}#bar .b4{grid-column:4}#bar .b5{grid-column:5}
+body[data-s=s-map] #bar>.b4,body[data-s=s-map] #bar>.b5{opacity:0;visibility:hidden}
+#bar .b1{grid-column:1/span 2}#bar .b4{grid-column:4}#bar .b5{grid-column:5}
 body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
 
 /* 1 · personality map */
 #field{position:absolute;inset:0;touch-action:none}
 #plot{position:absolute;left:var(--m);width:var(--pw);top:calc(var(--cy) - var(--ph) / 2);height:var(--ph)}
 .ax{position:absolute;background:var(--ink)}
-/* the axes run a little past the plot (two units each way, never into the page edge) */
-.ax.h{left:calc(0px - min(var(--u) * 2,var(--m) - var(--u)));right:calc(0px - min(var(--u) * 2,var(--m) - var(--u)));top:50%;height:1px;margin-top:-.5px}
-.ax.v{top:calc(var(--u) * -2);bottom:calc(var(--u) * -2);left:50%;width:1px;margin-left:-.5px}
+/* both axes are measured from the centre in equal intervals (--step, four dots) and end on a whole one: --axh / --axv
+   are their half-lengths, from grid(). The vertical one runs an interval past the plot at each end */
+.ax.h{left:calc(50% - var(--axh));width:calc(var(--axh) * 2);top:50%;height:1px;margin-top:-.5px}
+.ax.v{top:calc(50% - var(--axv));height:calc(var(--axv) * 2);left:50%;width:1px;margin-left:-.5px}
 .ax::before,.ax::after{content:'';position:absolute;width:5px;height:5px;background:var(--ink)}
 .ax.h::before{left:-2px;top:-2px}.ax.h::after{right:-2px;top:-2px}
 .ax.v::before{top:-2px;left:-2px}.ax.v::after{bottom:-2px;left:-2px}
 .tk{position:absolute;opacity:.75}
-.tk.h{left:0;right:0;top:50%;height:7px;margin-top:-3.5px;background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px calc(var(--cw) + var(--g)));background-position:-.5px 0}
-.tk.v{top:0;bottom:0;left:50%;width:7px;margin-left:-3.5px;background:repeating-linear-gradient(180deg,var(--ink) 0 1px,transparent 1px calc(var(--u) * 4));background-position:0 -.5px}
+/* one element per tick (built in grid()): a drawn line keeps at least one device pixel at any zoom, a gradient may drop it */
+.tk.h{left:calc(50% - var(--axh));width:calc(var(--axh) * 2);top:50%;height:7px;margin-top:-3.5px}
+.tk.v{top:calc(50% - var(--axv));height:calc(var(--axv) * 2);left:50%;width:7px;margin-left:-3.5px}
+.tk i{position:absolute;background:var(--ink)}
+.tk.h i{left:calc(var(--step) * var(--k));top:0;width:1px;height:100%;margin-left:-.5px}
+.tk.v i{top:calc(var(--step) * var(--k));left:0;height:1px;width:100%;margin-top:-.5px}
 .qwrap{position:absolute;inset:0;display:grid;place-items:center;z-index:1;pointer-events:none}
 #q{--bg:var(--paper);--dot:rgba(11,11,11,.18);width:var(--qw);padding:var(--u) var(--g);font:400 var(--fs-d)/calc(var(--u) * 2) var(--display);text-align:center;text-transform:uppercase;letter-spacing:-.01em;pointer-events:none}
 .lab{position:absolute;font-weight:600;font-size:var(--fs-l);line-height:var(--u);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
 .lab small{display:block;font-weight:400;font-size:var(--fs);text-transform:none;letter-spacing:0;opacity:.55}
 .lab.l{left:0;top:calc(50% - var(--u) * 3)}
 .lab.r{right:0;top:calc(50% - var(--u) * 3);text-align:right}
-.lab.t{left:calc(50% + var(--u));top:0}
-.lab.b{left:calc(50% + var(--u));top:calc(100% - var(--u) * 2)}
+/* level with the two tips of the vertical axis, which runs past the plot */
+.lab.t{left:calc(50% + var(--u));top:calc(50% - var(--axv))}
+.lab.b{left:calc(50% + var(--u));bottom:calc(50% - var(--axv))}
 #me{position:absolute;left:77.5%;top:25%;opacity:0;visibility:hidden;pointer-events:none}
 #me.show{opacity:1;visibility:visible;transition:opacity .6s}
 #me i,#me i::after{position:absolute;width:var(--u);height:var(--u);margin:calc(var(--u) / -2);border-radius:50%;background:var(--ink)}
 #me i::after{content:'';margin:0;background:none;border:1px solid var(--ink);animation:pulse 2.4s ease-out infinite}
-#me span{position:absolute;left:var(--u);top:calc(var(--u) * -2);font-weight:600;white-space:nowrap;display:grid}
-/* two labels in one place: which one shows depends on how close the cursor is to the dot.
-   The leaving label drops away first; the arriving one only rises once it has gone (its transition waits .3s) */
-#me em{grid-area:1/1;font-style:normal;transition:opacity .35s ease .3s,transform .55s cubic-bezier(.2,.75,.15,1) .3s}
-#me em+em,#me.near em:first-child{opacity:0;transform:translateY(calc(var(--u) * .5));transition:opacity .3s ease,transform .3s cubic-bezier(.85,0,.8,.25)}
-#me.near em+em{opacity:1;transform:none;transition:opacity .35s ease .3s,transform .55s cubic-bezier(.2,.75,.15,1) .3s}
+#me span{position:absolute;left:var(--u);top:calc(var(--u) * -2);font-weight:600;white-space:nowrap}
 @keyframes pulse{from{transform:scale(1);opacity:.7}to{transform:scale(3.4);opacity:0}}
 #cur{position:absolute;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .3s;z-index:2}
 #cur.on{opacity:1}
@@ -111,10 +113,15 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
 /* one pinned frame: the statement rises to the top and stays there, the timeline runs underneath it */
 #surf .stick{position:sticky;top:0;height:var(--H);overflow:hidden}
 #sheet{position:absolute;left:0;top:0;width:100%;height:var(--H);will-change:transform}
-#stmt{position:absolute;left:var(--m);top:calc(var(--u) * 4);width:var(--cwid);margin:0;font:400 var(--fs-h)/.96 var(--display);letter-spacing:-.02em;text-align:justify;text-indent:calc((var(--cw) + var(--g)) * 2);hyphens:none;
+#stmt{position:absolute;left:var(--m);top:var(--stt,calc(var(--u) * 4));width:var(--cwid);margin:0;font:400 var(--fs-h)/.96 var(--display);letter-spacing:-.02em;text-align:justify;text-indent:calc((var(--cw) + var(--g)) * 2);hyphens:none;
   --fs-h:clamp(24px,min(calc(var(--cwid) / 20),calc(var(--H) * .085)),140px)}
 /* each word tips into place after the one before it; transforms only, so the lines never move */
 #stmt .w{display:inline-block;text-indent:0;transform-origin:0 100%}
+/* the pile: a few photos and a video, tilted on top of each other; a click deals them out, another gathers them. It
+   stays where it is while the page scrolls, in the indent of the statement's first line once that has risen */
+#pile{position:sticky;top:0;width:100%;height:0;z-index:3}
+#pile button{position:absolute;overflow:hidden}
+#pile img,#pile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 #tl{position:absolute;left:0;right:0;top:var(--st,50vh);bottom:0}
 #surf .hd{position:absolute;left:0;top:0;line-height:var(--u);z-index:2}
 #surf .hd .dim2{opacity:.45}
@@ -226,9 +233,13 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
 .xf img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 1.2s var(--e)}
 .xf img.on{opacity:1}
 .xc{display:flex;justify-content:space-between;margin-top:calc(var(--u) / 2)}
-.xi{grid-column:5;display:grid;grid-template-columns:auto 1fr;column-gap:var(--u);box-shadow:inset 0 1px var(--hl)}
+.xi{grid-column:5}
+.xi dl{display:grid;grid-template-columns:auto 1fr;column-gap:var(--u);box-shadow:inset 0 1px var(--hl)}
 .xi dt,.xi dd{min-height:calc(var(--u) * 2);padding:calc(var(--u) / 2) 0 calc(var(--u) / 2 - 1px);border-bottom:1px solid var(--hl);margin:0}
 .xi dt{color:rgba(var(--lt),.45)}
+/* the piece's own site, under its information, against the right edge */
+.xlk{display:block;width:max-content;max-width:100%;margin:var(--u) 0 0 auto;text-align:right;color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;transition:opacity .2s}
+.xlk:hover{opacity:.55}
 @media (max-width:820px){
  .xr{row-gap:calc(var(--u) * 2)}
  .xr>*{grid-column:1/-1!important}
@@ -239,8 +250,11 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
 #xp{position:fixed;inset:0;z-index:85;background:var(--paper);visibility:hidden;opacity:0}
 #xp.on{visibility:visible;opacity:1}
 #xp iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+#xp iframe[hidden]{display:none}
 #xp .vx{position:fixed;left:var(--m);top:var(--u);z-index:2;line-height:var(--u);color:var(--ink);opacity:.55;transition:opacity .2s;white-space:nowrap}
 #xp .vx:hover{opacity:1}
+#xp.dk{background:#000}#xp.dk .vx{color:#fff;opacity:1;background:rgba(38,38,42,.88)}
+a[href*="iquilezles"]{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 #viewer{position:fixed;inset:0;z-index:80;background:#fff;color:var(--ink);--lt:11,11,11;--hl:rgba(11,11,11,.14);--vl:calc(var(--c3) - var(--g));visibility:hidden;opacity:0}
 #viewer.on{visibility:visible;opacity:1}
 #viewer .vbar{position:absolute;left:calc(var(--vl) + var(--g) + var(--u) * 2);right:var(--m);top:var(--u);z-index:3;display:flex;justify-content:flex-end;line-height:var(--u)}
@@ -313,9 +327,8 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
 
 <nav id="bar" class="g5 dots" aria-label="Main">
   <button class="b1 on" data-go="intro">jaygerspencer</button>
-  <button class="b3" data-go="work">works</button>
-  <button class="b4" data-go="exp">experience</button>
-  <span class="b5 off" aria-disabled="true">contact</span>
+  <button class="b4" data-go="work">works</button>
+  <button class="b5" data-go="exp">experience</button>
 </nav>
 
 <section id="s-map" class="stage dots on" aria-labelledby="q">
@@ -329,7 +342,7 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
         <p class="lab r">Tyler, The Creator →<small>Experimental / unconventional</small></p>
         <p class="lab t">↑ Kendrick Lamar<small>Rational / intentional</small></p>
         <p class="lab b">↓ Travis Scott<small>Instinctive / intuitive</small></p>
-        <div id="me"><i></i><span><em>ME ACTUALLY</em><em>IM HERE</em></span></div>
+        <div id="me"><i></i><span></span></div>
       </div>
       <div id="cur"><i></i><p id="cmt" aria-live="polite"></p></div>
     </div>
@@ -340,13 +353,11 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
 <section id="s-intro" class="stage dots" aria-label="A little introduction">
   <div class="frame">
     <div id="kt" aria-live="polite"><span class="kr"><span class="kh"></span></span><span class="kr"><span class="kh"></span></span><span class="kr"><span class="kh"></span></span></div>
-    <div class="g5 band bot">
-      <p class="c5 end cap dimk" style="opacity:.5">Click to skip</p>
-    </div>
   </div>
 </section>
 
 <section id="s-words" class="stage dots" aria-label="Statement and Surf Index">
+  <div id="pile" role="group" aria-label="Photos and a video"></div>
   <section id="surf" aria-label="Surf Index">
     <div class="stick">
       <div id="sheet">
@@ -365,7 +376,7 @@ body[data-s=s-work] #bar{color:rgba(var(--lt),.92)}
     <div id="meta" class="g5" aria-label="Project information"><div class="c m2"></div><div class="c m3"></div><div class="c m4"></div><div class="c m5"></div></div>
     <div class="hab">
       <p>i love design! please hire me!</p>
-      <p>New Project &amp; Business Inquiries<br><span class="dim"><a href="mailto:tuonglamng.06@gmail.com">tuonglamng.06@gmail.com</a>, <a href="https://www.instagram.com/jaygerspencer/" target="_blank" rel="noopener">Instagram</a>, <a href="https://www.behance.net/lamnguyentuong" target="_blank" rel="noopener">Behance</a>, <a href="https://www.facebook.com/jjadeu/" target="_blank" rel="noopener">Facebook</a></span></p>
+      <p>contact me here:<br><span class="dim"><a href="mailto:tuonglamng.06@gmail.com">tuonglamng.06@gmail.com</a>, <a href="https://www.instagram.com/jaygerspencer/" target="_blank" rel="noopener">Instagram</a>, <a href="https://www.behance.net/lamnguyentuong" target="_blank" rel="noopener">Behance</a>, <a href="https://www.facebook.com/jjadeu/" target="_blank" rel="noopener">Facebook</a></span></p>
     </div>
     <ol id="index"></ol>
     <div class="hr" id="pane"></div>
@@ -511,11 +522,21 @@ function grid(){
   let ph = Math.min(cyU - (mob ? 8 : 6), rows - cyU - 6); ph -= ph % 4;   /* plot half-height, a multiple of 4u so ticks meet the centre */
   Object.assign(G, {u, cu, cont, mU, rows, cx:(mU + half) * u, cy:cyU * u});
   const v = {'--u':u, '--m':mU * u, '--cw':cu * u, '--g':gU * u, '--cwid':cont * u, '--H':rows * u, '--cx':G.cx, '--cy':G.cy,
-    '--pw':half * 2 * u, '--ph':ph * 2 * u, '--qw':(cu + 2 * gU) * u, '--qwm':(cu * 3 + 4 * gU) * u};
+    '--pw':half * 2 * u, '--ph':ph * 2 * u,
+    '--step':4 * u, '--axv':(ph + 4) * u, '--axh':Math.floor((half + Math.min(2, mU - 1)) / 4) * 4 * u,   /* the map's axes: whole steps from the centre */
+    '--qw':(cu + 2 * gU) * u, '--qwm':(cu * 3 + 4 * gU) * u};
   for (const k in v) root.style.setProperty(k, v[k] + 'px');
+  for (const [c, len] of [['h', v['--axh']], ['v', v['--axv']]]){   /* the ticks between the two ends */
+    const n = len * 2 / v['--step'], el = document.querySelector('.tk.' + c);
+    if (el.children.length !== n - 1) el.innerHTML = Array.from({length:n - 1}, (_, k) => `<i style="--k:${k + 1}"></i>`).join('');
+  }
 }
 grid();
 const snap = n => Math.round(n / G.u) * G.u;
+
+/* while the visitor is on another tab, this one calls them back */
+const TITLE = document.title;
+document.addEventListener('visibilitychange', () => { document.title = document.hidden ? 'Comeback' : TITLE; });
 
 /* ---------- global navigation + the archive's project information row ---------- */
 const bar = $('#bar'), metaCells = [...$('#meta').children];
@@ -602,14 +623,6 @@ function onMap(e){
 }
 field.addEventListener('pointermove', onMap);
 field.addEventListener('pointerdown', onMap);
-/* the dot's label answers the real cursor: near the dot it reads "IM HERE", further off "ME ACTUALLY"
-   (a slightly wider radius to switch back, so the label never flickers on the edge) */
-function meNear(x, y){
-  if (!me.classList.contains('show')) return;
-  const m = me.getBoundingClientRect(), r = Math.max(G.u * 6, Math.min(pr.width, pr.height) * .12);
-  me.classList.toggle('near', Math.hypot(x - m.left, y - m.top) < (me.classList.contains('near') ? r * 1.2 : r));
-}
-field.addEventListener('pointermove', e => meNear(e.clientX, e.clientY));
 field.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch' && !found){ cur.classList.remove('on'); inField = false; } });
 /* one click is the whole game: pin the guess, answer it, show where I really sit, then move on */
 function guess(x, y){
@@ -626,6 +639,8 @@ function guess(x, y){
   cur.classList.add('on'); cur.style.transform = `translate(${x}px,${y}px)`;
   shown = '';
   say(d < Math.max(30, u * .07) ? 'YO HELLO?!' : d < u * .3 ? 'close enough, nice try.' : 'hmm... really?', 'fb');
+  /* the dot's own label is settled by the guess, on the same line as the comment, and then stays */
+  me.querySelector('span').textContent = d < u * .3 ? 'IM HERE' : 'ME ACTUALLY';
   reveal(2800);
 }
 field.addEventListener('click', e => guess(e.clientX, e.clientY));
@@ -646,17 +661,15 @@ function parts(id){
     if (cur.classList.contains('on')) t.push(...all('#cmt span'));
     if (me.classList.contains('show')) t.push(me.querySelector('span'));
     r.push(...all('#plot .ax, #plot .tk, #me i, #field .pin, #cur i'));
-  } else if (id === 's-intro'){
-    t.push(...all('#s-intro .band p'));
   } else if (id === 's-words'){
     /* with a mouse the captions are hover-only (CSS): only one being hovered takes part in a section change */
     t.push(...all('#stmt .w, #surf .hd > *').filter(seen), ...all(HOVER.matches ? '.si:hover figcaption' : '.si figcaption').filter(seen));
-    r.push(...all('.si .sm, #ruler').filter(seen));
+    r.push(...all('.si .sm, #ruler, #pile button').filter(seen));
   } else if (id === 's-work'){
     t.push(...all('#meta .c > div, .hab > p, #index li, #pane .pd, #pane .pend').filter(seen));
     d.push(...all('#pane .ph').filter(seen));
   } else if (id === 's-exp'){
-    t.push(...all('#s-exp .xhd > *, #s-exp .xt > *, #s-exp .xd p, #s-exp .xc > *, #s-exp .xi dt, #s-exp .xi dd').filter(seen));
+    t.push(...all('#s-exp .xhd > *, #s-exp .xt > *, #s-exp .xd p, #s-exp .xc > *, #s-exp .xi dt, #s-exp .xi dd, #s-exp .xlk').filter(seen));
     r.push(...all('#s-exp .xf').filter(seen));
   }
   return {t: inner(t), r, d};
@@ -703,20 +716,20 @@ async function go(to, prep){
 }
 async function reveal(hold){
   await wait(M ? 0 : 350);
-  me.classList.add('show'); meNear(tx, ty);
+  me.classList.add('show');
   await wait(hold);
   if (stage !== 's-map' || busy) return;   /* the navigation may already have taken the visitor elsewhere */
   go('s-intro', () => cur.classList.remove('on'));
 }
 
 /* ---------- 2.2 · kinetic type (voku-style rolling reels) ----------
-   The line is three reels from one fixed left edge: "part/full", "-time " and the last word. When "part" becomes
-   "full" the whole phrase rolls together (all three reels, "designer" included); after that only the last word rolls.
+   The line is three reels from one fixed left edge: "part/full", "-time " and the last word. "part-time designer"
+   becomes "full-time risktaker" in one roll, with "-time" standing still; after that only the last word rolls.
    Every reel moves with the same easing, so the phrase enters, changes and leaves as one piece.
    (This is the site's original reel, restored as it was; only its hand-offs are tied to go(): the reel's own roll-out
    ends it, and a navigation away mid-reel rolls it out the same way before the next section comes in.) */
-const SEQ = [['part','designer'],['full','designer'],['full','risktaker'],['full','strategy-thinker'],['full','chance taker'],['full','beauty-enjoyer'],['full','tools tryer'],['full','anime-lover']];
-const HOLD = [2600, 1500, 1300, 620, 620, 620, 620, 1700];
+const SEQ = [['part','designer'],['full','risktaker'],['full','strategy-thinker'],['full','chance taker'],['full','beauty-enjoyer'],['full','tools tryer'],['full','anime-lover']];
+const HOLD = [2600, 1500, 620, 620, 620, 620, 1700];
 const kt = $('#kt');
 const R = [...kt.querySelectorAll('.kr')].map(el => ({el, h:el.firstElementChild, w:0, wT:0, y:0, yT:0, lh:0}));
 let kraf = 0, skipI = false, wake = null, kfw = 0, kGone = true;
@@ -764,15 +777,15 @@ async function runIntro(){
   R.forEach(r => { r.h.innerHTML = ''; r.h.style.transform = ''; r.y = r.yT = 0; if (r === R[2]){ r.w = r.wT = 0; r.el.style.width = '0px'; } kAdd(r, '', r !== R[2]); });
   kGone = false;
   if (!kraf) kraf = requestAnimationFrame(kLoop);
-  rise(all('#s-intro .band p'), {delay:350});
   await nap(350);
   let prev = ['', ''];
   for (let i = 0; i < SEQ.length && (i === 0 || !skipI); i++){
     if (tok !== navTok) return;
     const [a, b] = SEQ[i];
-    /* the descriptor changing (or the first line) rolls the whole phrase; otherwise only the last word */
-    if (a !== prev[0]){ kAdd(R[0], a); kAdd(R[1], '-time ', true); kAdd(R[2], b); }
-    else if (b !== prev[1]) kAdd(R[2], b);
+    /* only the reels whose word changes roll; "-time" comes in with the first line and then stays */
+    if (a !== prev[0]) kAdd(R[0], a);
+    if (i === 0) kAdd(R[1], '-time ', true);
+    if (b !== prev[1]) kAdd(R[2], b);
     prev = SEQ[i];
     await nap(HOLD[i]);
   }
@@ -847,7 +860,17 @@ const ALL = [
   {title:'Drawing Practice', type:'Illustration', year:'2023 - 2026', role:'Concept, Art Direction, Draw', client:'Practice', credits:'', text:"I previously studied at the Hanoi University of Architecture and took drawing classes there, which built a solid foundation in drawing and painting.", media:[
     {src:'assets/works/006/01.jpg', r:'2560/1440'},
     {src:'assets/works/006/02.jpg', r:'2560/1440'},
-    {src:'assets/works/006/03.jpg', r:'2560/1440'}]},
+    {src:'assets/works/006/03.jpg', r:'2560/1440'},
+    {src:'assets/works/006/04.jpg', r:'3499/2725'},
+    {src:'assets/works/006/05.jpg', r:'2415/3500'},
+    {src:'assets/works/006/06.jpg', r:'3026/3500'},
+    {src:'assets/works/006/07.jpg', r:'3500/3117'},
+    {src:'assets/works/006/08.jpg', r:'2916/3500'},
+    {src:'assets/works/006/09.jpg', r:'1783/3500'},
+    {src:'assets/works/006/10.jpg', r:'3500/2348'},
+    {src:'assets/works/006/11.jpg', r:'2257/3500'},
+    {src:'assets/works/006/12.jpg', r:'2381/3500'},
+    {src:'assets/works/006/13.jpg', r:'2381/3500'}]},
   {title:'Money dips, integrity hits', type:'3D', year:'2025', role:'Concept, Art Direction, Model', client:'Academic Project', credits:'', text:"A 3D project for a university course. I work well with spatial imagination and form, which is why I enjoy 3D.", media:[
     {src:'assets/works/007/01.mp4', r:'2000/2000'},
     {src:'assets/works/007/02.jpg', r:'1920/1920'}]},
@@ -870,16 +893,27 @@ const ALL = [
     {src:'assets/works/012/02.mp4', r:'1728/3072'},
     {src:'assets/works/012/03.mp4', r:'1728/3072'},
     {src:'assets/works/012/04.mp4', r:'1728/3072', big:true}]},
-  {title:'Palimpsest', type:'Generative Art', exp:true, live:'exp/palimpsest/index.html', year:'2026', role:'Research, Concept, Art Direction, Coder', client:'Academic Project', credits:'Leader', text:"A generative art piece about women's rights. Each act of resistance is represented as a brushstroke. Even when later strokes cover earlier ones, they remain part of the painting, since all strokes move toward the same outcome.", media:[
+  {title:'Palimpsest', type:'Generative Art', exp:true, live:'exp/palimpsest/index.html', year:'2026', role:'Research, Concept, Art Direction, Coder', client:'Academic Project', credits:'Leader', text:"A generative art piece about women's rights. Each act of resistance is represented as a brushstroke. Even when later strokes cover earlier ones, they remain part of the painting, since all strokes move toward the same outcome.",
+    more:["Each time a new one is generated, it is another perspective, another weather, another composition.", "The piece is made as a postcard so that it can be delivered. Turn it over, write on it and send it to someone: a call to action to raise your voice."],
+    link:{href:'https://nghiaphanminh.github.io/Spec-1-A2/#about', label:'Link to try out the whole web'}, media:[
     {src:'assets/works/013/03.jpg', r:'4000/2500'},
     {src:'assets/works/013/04.jpg', r:'4000/2500'},
     {src:'assets/works/013/05.jpg', r:'4000/2500'},
     {src:'assets/works/013/06.jpg', r:'4000/2500'},
-    {src:'assets/works/013/07.jpg', r:'4000/2500'}]}
+    {src:'assets/works/013/07.jpg', r:'4000/2500'}]},
+  {title:'Do It', type:'Generative Art', exp:true, live:'exp/do-it/index.html', fresh:true, dark:true, year:'2026', role:'Research, Concept, Art Direction, Coder', client:'Academic Project', credits:'', text:"“The central question of gender equality is a question of power.” My answer to the quote is Do It: women also have to take that power themselves. Nothing the feminist movement wins lasts forever. It stays alive only while people keep acting, in small ways and large.",
+    more:["So everything here moves, and stopping has a consequence. Words fade in and fade out, because having spoken yesterday is no reason to stop today. At the end a fire burns the page and never goes out: taking the mic has a cost, silence costs more.", "The background is value noise bent by domain warping. Every band of colour is shaped by a layer of noise nobody sees, the way laws, customs and expectations shape a life. Squares and dashes on top react to the colours beneath, and no two visits look the same.", "Reference: <a href=\"https://iquilezles.org/articles/warp/\" target=\"_blank\" rel=\"noopener\">Inigo Quilez, Domain warping (2002)</a>"], media:[
+    {src:'assets/works/014/01.jpg', r:'2400/1500'},
+    {src:'assets/works/014/02.jpg', r:'2400/1500'},
+    {src:'assets/works/014/03.jpg', r:'2400/1500'},
+    {src:'assets/works/014/04.jpg', r:'2400/1500'},
+    {src:'assets/works/014/05.jpg', r:'2400/1500'}]}
 ].map((p, i) => ({...p, n:String(i + 1).padStart(3, '0'), media:videoFirst(p.media.length ? p.media : box('4/5'))}));
 /* exp:true moves a piece out of Works into Experience (EXP, numbered E01…); the Surf Index keeps both */
 const P = ALL.filter(p => !p.exp), EXP = ALL.filter(p => p.exp).map((p, i) => ({...p, n:'E' + String(i + 1).padStart(2, '0')}));
 /* the information rows of a project, the same in Works and in the Surf Index viewer */
+/* a project's text, one entry per paragraph: text, then more (optional) */
+const textOf = p => [p.text, ...(p.more || [])].filter(Boolean);
 const infoRows = p => [['Type', p.type], ['Year', p.year], ['Role', p.role], ['Client', p.client], ...(p.credits ? [['Credits', p.credits]] : [])];
 /* one media item: the image or video, or nothing (its box then shows the placeholder) */
 const mediaTag = (m, alt, lazy) => !m.src ? '' : /\.mp4($|[?#])/i.test(m.src)
@@ -915,12 +949,16 @@ SURF.forEach((s, i) => {
     <figcaption><span>${s.title}</span><b>${s.p.year}</b></figcaption>`;
   s.el = f; track.appendChild(f);
 });
+const PILE = 5.5;                                               /* the side of the gathered pile, in dots */
 const T = {P:1, len:1, lo:0, cur:0, tgt:0, vel:0, fling:0, raf:0, items:[], nodes:[], rm:[]};
 let tp = null, drag = null;                                     /* a finger, or a mouse drag, in progress on the index */
 function fitHero(){
   const u = G.u, H = G.rows * u;
   const sh = $('#stmt').offsetHeight;                          /* the size itself is fluid CSS: this only measures it */
-  T.st = snap(4 * u + sh) + 2 * u;                             /* where the timeline begins, under the pinned statement */
+  /* pinned, the second line starts below the pile (its tilted corners included), which sits in the first line's indent */
+  T.top = Math.max(4, Math.ceil(3 + PILE * 1.1 - parseFloat(getComputedStyle(stmt).lineHeight) / u)) * u;
+  root.style.setProperty('--stt', T.top + 'px');
+  T.st = snap(T.top + sh) + 2 * u;                             /* where the timeline begins, under the pinned statement */
   T.rise = Math.max(0, H - T.st);                              /* the statement starts at the foot of the screen and rises this far */
   root.style.setProperty('--st', T.st + 'px');
 }
@@ -1134,9 +1172,80 @@ addEventListener('keydown', e => {
   if (!f || (f < 0 && T.tgt <= 0)) return;
   e.preventDefault(); T.fling = 0; push(f * innerWidth * .4);
 });
-function layoutPage(){ fitHero(); layoutSurf(); }
+/* ---------- the pile ----------
+   After maximiliankaspar.com/about: small tilted squares, the first item on top. A click deals them out at random,
+   larger, still square, straight and on the dots, never touching each other: over the empty ground above the
+   statement, or over the whole screen once the statement has risen. The next click, Escape or any scrolling gathers them. Every deal is a new one. Add or reorder items here; whatever their ratio, they are
+   shown cropped to a square. Dealt, their sizes differ: big:true is always
+   among the largest, the others run from small to medium. */
+const HELLO = [
+  {src:'assets/hello/01.mp4', poster:'assets/hello/01.jpg', big:true},
+  {src:'assets/hello/02.jpg', big:true},
+  {src:'assets/hello/03.jpg'},
+  {src:'assets/hello/04.jpg'},
+  {src:'assets/hello/05.jpg'}];
+const TILT = [0, -13, 10, -6, 17];
+const pile = $('#pile'), PL = {out:false, w:0, y:0};
+pile.innerHTML = HELLO.map((m, i) => `<button type="button" style="z-index:${HELLO.length - i}">${m.poster
+  ? `<video src="${m.src}" poster="${m.poster}" muted loop playsinline autoplay preload="metadata"></video>` : `<img src="${m.src}" alt="">`}</button>`).join('');
+const cards = all('button', pile);
+function stacked(){
+  const u = G.u, s = PILE * u;
+  return cards.map((_, i) => ({x:G.mU * u, y:3 * u, w:s, h:s, t:TILT[i % TILT.length]}));
+}
+function dealt(){
+  const u = G.u, gap = innerWidth <= 820 ? 1 : 2, W = G.cont, free = page.scrollTop < u && T.rise >= 16 * u,
+    H = free ? Math.round((T.rise + T.top) / u) - 4 - gap : G.rows - 6;   /* in dots, from 4 down to the statement or the foot of the screen */
+  /* the sizes, against the average: the big ones close to each other, the rest spread evenly and handed out at random */
+  const small = HELLO.filter(m => !m.big).map((_, i, a) => .62 + .38 * i / Math.max(1, a.length - 1)).sort(() => Math.random() - .5);
+  const scale = HELLO.map(m => m.big ? 1.2 + Math.random() * .2 : small.pop());
+  for (let side = Math.sqrt(W * H * .085), n = 0; side > 3; n++){
+    if (n && n % 30 === 0) side *= .94;                    /* no room at this size: a little smaller */
+    const put = [];
+    for (const c of scale){
+      const s = Math.round(side * c);
+      if (s > Math.min(W, H)) break;
+      for (let k = 0; k < 60; k++){
+        const x = Math.floor(Math.random() * (W - s + 1)), y = Math.floor(Math.random() * (H - s + 1));
+        if (put.some(p => x < p.x + p.s + gap && p.x < x + s + gap && y < p.y + p.s + gap && p.y < y + s + gap)) continue;
+        put.push({x, y, s}); break;
+      }
+    }
+    if (put.length === HELLO.length) return put.map(p => ({x:(G.mU + p.x) * u, y:(4 + p.y) * u, w:p.s * u, h:p.s * u, t:0}));
+  }
+  return null;
+}
+function setPile(out, move){
+  const deal = out ? dealt() : null, to = deal || stacked();
+  PL.out = out = !!deal; PL.w = innerWidth; PL.y = page.scrollTop;
+  cards.forEach((el, i) => {
+    const p = to[i], cs = getComputedStyle(el), k = ['left', 'top', 'width', 'height', 'transform'];
+    const from = Object.fromEntries(k.map(n => [n, cs[n]]));   /* where it is now, also halfway through a move */
+    el.getAnimations().forEach(a => { if (a.id === 'pile') a.cancel(); });
+    Object.assign(el.style, {left:p.x + 'px', top:p.y + 'px', width:p.w + 'px', height:p.h + 'px', transform:`rotate(${p.t}deg)`});
+    el.tabIndex = out || !i ? 0 : -1;
+    el.setAttribute('aria-label', out ? 'Gather the photos and the video' : 'Spread out the photos and the video');
+    el.setAttribute('aria-expanded', out);
+    if (move && !M) el.animate([from, {}], {duration:800, delay:i * 50, easing:'cubic-bezier(.45,0,.55,1)', fill:'backwards'}).id = 'pile';
+  });
+}
+pile.addEventListener('click', e => {
+  if (busy || !e.target.closest('button')) return;
+  setPile(!PL.out, true);
+  pile.querySelector('video').play().catch(() => {});      /* a phone saving power may have refused to start it by itself */
+});
+addEventListener('keydown', e => { if (e.key === 'Escape' && PL.out && stage === 's-words' && !V.open) setPile(false, true); });
+/* scrolling, the wheel or a drag on the index: the photos go back so they never lie over what moves */
+const tidy = () => { if (PL.out && !busy) setPile(false, true); };
+page.addEventListener('scroll', () => { if (Math.abs(page.scrollTop - PL.y) > G.u) tidy(); }, {passive:true});
+page.addEventListener('wheel', tidy, {passive:true});
+surf.addEventListener('pointerdown', tidy);
+function layoutPage(){
+  fitHero(); layoutSurf();
+  if (!PL.out || PL.w !== innerWidth) setPile(PL.out);     /* a phone's address bar coming and going does not deal again */
+}
 function startWords(){
-  page.scrollTop = 0; T.cur = T.tgt = T.vel = T.fling = 0; layoutPage();   /* the loop itself starts in show() */
+  PL.out = false; page.scrollTop = 0; T.cur = T.tgt = T.vel = T.fling = 0; layoutPage();   /* the loop itself starts in show() */
 }
 
 /* to the archive: the current text falls, the dark ground fades in, the archive's text rises */
@@ -1275,7 +1384,7 @@ const projectHTML = i => {
   const p = P[i], nx = P[(i + 1) % P.length];
   const nn = k => String(k).padStart(2, '0'), of = p.media.length;
   return `<div class="comp">${p.media.map((m, j) => `<div class="ph${m.src ? ' img' : ''}"><span class="pn">${nn(j + 1)} / ${nn(of)}</span>${m.src ? mediaTag(m, `${p.title}, ${j + 1}`, j > 0) : `<span>${p.n} — media ${j + 1} · ${m.r.replace('/', ':')}</span>`}</div>`).join('')}</div>
-  ${detailHTML(p.text ? [p.text] : [], infoRows(p), 'det')}
+  ${detailHTML(textOf(p), infoRows(p), 'det')}
   ${pendHTML('↑ Close details', `Next — ${nx.n} ${nx.title} →`)}`;
 };
 /* images further down the composition wait, invisible, until they are scrolled to, then drift in, those arriving
@@ -1371,10 +1480,11 @@ const xs = $('#s-exp .xs'), xl = $('#xl');
 $('#xcount').textContent = `(${String(EXP.length).padStart(2, '0')})`;
 xl.innerHTML = EXP.map((p, k) => `<li class="g5 xr" data-k="${k}">
     <div class="xt"><span>${p.title}</span><span class="dim">${p.year}</span></div>
-    <div class="xd">${p.text ? `<p>${p.text}</p>` : ''}</div>
+    <div class="xd">${textOf(p).map(t => `<p>${t}</p>`).join('')}</div>
     <div class="xm"><div class="xf" role="button" tabindex="0" aria-label="${p.title}: ${p.live ? 'try it live' : 'next image'}">${p.media.filter(m => m.src && !isVideo(m)).map((m, j) => `<img src="${m.src}" alt="${p.title}, ${j + 1}"${j ? ' loading="lazy"' : ''} class="${j ? '' : 'on'}">`).join('')}</div>
       <div class="xc">${p.live ? '<span class="xgo">Click to try it live</span>' : `<span class="dim">${p.type}</span>`}<span class="dim xn"></span></div></div>
-    <dl class="xi">${infoRows(p).filter(([k]) => k !== 'Year').map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+    <div class="xi"><dl>${infoRows(p).filter(([k]) => k !== 'Year').map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+      ${p.link ? `<a class="xlk" href="${p.link.href}" target="_blank" rel="noopener">${p.link.label}</a>` : ''}</div>
   </li>`).join('');
 const xStep = (f, d = 1) => { const ims = [...f.children], n = ims.length, pad = k => String(k).padStart(2, '0'); if (!n) return;
   const i = Math.max(0, ims.findIndex(im => im.classList.contains('on'))), j = (i + d + n) % n;
@@ -1382,31 +1492,35 @@ const xStep = (f, d = 1) => { const ims = [...f.children], n = ims.length, pad =
   f.closest('.xr').querySelector('.xn').textContent = `${pad(j + 1)} / ${pad(n)}`; };
 all('.xf', xl).forEach(f => xStep(f, 0));
 /* a live piece opens to be tried; any other steps to its next image */
-const xPress = f => { const p = EXP[+f.closest('.xr').dataset.k]; if (p.live) openLive(p); else { xStep(f); xTimer(); } };
+const xPress = f => { const p = EXP[+f.closest('.xr').dataset.k]; if (p.live) openLive(p, f); else { xStep(f); xTimer(); } };
 xl.addEventListener('click', e => { const f = e.target.closest('.xf'); if (f) xPress(f); });
 xl.addEventListener('keydown', e => { const f = e.target.closest('.xf'); if (f && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); xPress(f); } });
 let xT = 0;
 function xTimer(){ clearInterval(xT); xT = 0;
   if (!M && stage === 's-exp') xT = setInterval(() => { if (stage !== 's-exp'){ clearInterval(xT); xT = 0; return; } all('.xf', xl).forEach(f => xStep(f)); }, 3200); }
-/* The live display: the piece runs in its own page (exp/…/index.html) in a frame over everything. The frame is kept
-   once loaded, so a second visit finds the piece as it was left. The piece says when its own "Back" closes it
-   (postMessage 'palimpsest:closed'); "Close" here and Escape ask it to ('palimpsest:back'), and close anyway if it
-   does not answer (still loading). */
-const XP = {el:$('#xp'), open:false, frame:null, tok:0}, xpx = XP.el.querySelector('.vx'), xs$ = $('#s-exp');
+/* The live display: the piece runs in its own page (exp/…/index.html) in a frame over everything. Each frame is
+   kept once loaded, so a second visit finds the piece as it was left; one with fresh:true (it has sound, and opens
+   with an intro) is dropped on closing and starts again. The piece says when it closes itself (postMessage
+   'live:closed'); "Close" here and Escape ask it to ('live:back'), and close anyway if it does not answer (still
+   loading). dark:true: a dark piece, so the ground is black and "Close" white. */
+const XP = {el:$('#xp'), open:false, frame:null, from:null, tok:0}, xpx = XP.el.querySelector('.vx'), xs$ = $('#s-exp');
 const xpSay = m => { try { XP.frame.contentWindow.postMessage(m, location.origin); } catch (_) {} };
-function openLive(p){
+function openLive(p, from){
   if (XP.open || busy) return;
   XP.open = true; ++XP.tok; clearInterval(xT); xT = 0;
   clear(XP.el, true);
   XP.el.classList.add('on'); XP.el.removeAttribute('aria-hidden'); XP.el.setAttribute('aria-label', p.title);
+  XP.el.classList.toggle('dk', !!p.dark); XP.from = from;
   xs$.inert = true; bar.inert = true;
-  if (!XP.frame || XP.frame.dataset.src !== p.live){
-    XP.frame?.remove();
+  const frames = all('iframe', XP.el);
+  XP.frame = frames.find(f => f.dataset.src === p.live);
+  frames.forEach(f => f.hidden = f !== XP.frame);
+  if (!XP.frame){
     const f = XP.frame = document.createElement('iframe');
-    f.src = f.dataset.src = p.live; f.title = p.title;
+    f.src = f.dataset.src = p.live; f.title = p.title; if (p.fresh) f.dataset.fresh = '';
     f.addEventListener('load', () => { if (XP.open) f.contentWindow.focus(); }, {once:true});
     XP.el.prepend(f);
-  } else xpSay('palimpsest:open');
+  } else xpSay('live:open');
   fade([XP.el], true, {duration:450, easing:'ease-out'});
   XP.frame.focus();
 }
@@ -1417,13 +1531,14 @@ async function closeLive(){
   try { await fade([XP.el], false, {duration:320, easing:'ease-in'}); } catch (err){ console.error(err); }
   if (tok !== XP.tok) return;
   XP.el.classList.remove('on'); XP.el.setAttribute('aria-hidden', 'true');
+  if (XP.frame && 'fresh' in XP.frame.dataset){ XP.frame.remove(); XP.frame = null; }
   later(() => { if (tok === XP.tok) clear(XP.el, true); });
   xTimer();
-  all('.xf', xl).find(f => EXP[+f.closest('.xr').dataset.k].live)?.focus({preventScroll:true});
+  XP.from?.focus({preventScroll:true});
 }
-const askClose = () => { if (!XP.open) return; const tok = XP.tok; xpSay('palimpsest:back'); setTimeout(() => { if (tok === XP.tok) closeLive(); }, 900); };
+const askClose = () => { if (!XP.open) return; const tok = XP.tok; xpSay('live:back'); setTimeout(() => { if (tok === XP.tok) closeLive(); }, 900); };
 xpx.addEventListener('click', askClose);
-addEventListener('message', e => { if (e.origin === location.origin && e.data === 'palimpsest:closed') closeLive(); });
+addEventListener('message', e => { if (e.origin === location.origin && e.data === 'live:closed') closeLive(); });
 addEventListener('keydown', e => { if (XP.open && e.key === 'Escape'){ e.preventDefault(); askClose(); } });
 function goExp(){
   if (stage === 's-exp'){ xs.scrollTo({top:0, behavior: M ? 'auto' : 'smooth'}); return; }
@@ -1451,7 +1566,7 @@ function fillViewer(k){
       <figcaption class="cap">${p.title} (${p.year})</figcaption></figure>`).join('');
   vi.innerHTML = `<div class="vh cap"><span>${p.n}</span><span class="dim">(${p.year})</span></div>
     <h3${viAttr(p.title)}>${p.title}</h3>
-    ${detailHTML(p.text ? [p.text] : [], infoRows(p))}
+    ${detailHTML(textOf(p), infoRows(p))}
     ${pendHTML('', `Next — ${SURF[nk].p.n} ${SURF[nk].title} →`)}`;
   vi.scrollTop = 0; V.el.scrollTop = 0;
   layoutViewer();

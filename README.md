@@ -3,10 +3,10 @@
 The portfolio of jaygerspencer, told as one continuous journey:
 
 1. **Personality map**: "Who of a designer do you think I am?" Guess where I sit on two axes (Đen Vâu ↔ Tyler, The Creator; Kendrick Lamar ↔ Travis Scott).
-2. **Kinetic typography**: a rolling reel, part-time designer → full-time …
-3. **Statement and Surf Index**: an oversized statement, then a horizontally scrolling timeline of every project, newest first, grouped by year. Click an entry to open all of its images and its details.
+2. **Kinetic typography**: a rolling reel, part-time designer → full-time risktaker …
+3. **Statement and Surf Index**: an oversized statement, then a horizontally scrolling timeline of every project, newest first, grouped by year. Click an entry to open all of its images and its details. A small pile of photos with a video on top stays at the left while the page scrolls (`HELLO` in the script, files in `assets/hello/`): a click deals them out at random; another click, or scrolling, gathers them.
 4. **Works**: the project archive, with a fixed index of the 12 projects and a scrolling page for each.
-5. **Experience**: experiments, one row each (title, text, the work, information). Palimpsest lives here. A project marked `exp:true` moves from Works to Experience; the Surf Index shows both. A piece with `live:` (a path to its own page) opens full screen when its frame is clicked, so it can be tried: Palimpsest runs from `exp/palimpsest/` (the Generative Forest studio: `js/` holds the generator and studio files, `studio.css` its look in the portfolio's type and colours). Open `exp/palimpsest/index.html` on its own to run it alone.
+5. **Experience**: experiments, one row each (title, text, the work, information). Palimpsest and Do It live here. A project marked `exp:true` moves from Works to Experience; the Surf Index shows both. A piece with `live:` (a path to its own page) opens full screen when its frame is clicked, so it can be tried: Palimpsest runs from `exp/palimpsest/` (the Generative Forest studio: `js/` holds the generator and studio files, `studio.css` its look in the portfolio's type and colours). Open `exp/palimpsest/index.html` on its own to run it alone. Do It runs from `exp/do-it/`: the original p5.js piece, with `portfolio.css` and `portfolio.js` fitting its menus and closing to the portfolio (p5.js and IBM Plex Mono load from the web). `fresh:true` drops a piece when it closes, so its sound stops and it starts from the beginning next time; `dark:true` gives it a black ground and a white "Close".
 
 Everything is in a single `index.html` (vanilla HTML/CSS/JS, no build step). Open it in a browser, or serve the folder with any static host such as GitHub Pages.
 
@@ -17,6 +17,7 @@ The projects live in one array, `ALL`, near the top of the Surf Index section of
 | field | |
 |---|---|
 | `title`, `type`, `role`, `client` | shown in Works and in the Surf Index viewer |
+| `more`, `link` | optional: further paragraphs after `text`, and `{href, label}` for the piece's own site (shown under its information in Experience) |
 | `year` | `'2025'`, or a span such as `'2023 - 2026'`. The Surf Index sorts and groups by the last year and shows the span in full |
 | `credits` | leave it `''` to hide the Credits line entirely |
 | `text` | the description, one paragraph as a string. Leave it `''` to hide the description |

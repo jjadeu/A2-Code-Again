@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Do It</title>
+
+  <!-- Font for the whole page: IBM Plex Mono (regular 400, medium 500, bold 700) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <!-- the portfolio: menu type and grid, "Close" and phones -->
+  <link rel="stylesheet" href="portfolio.css">
+  <script defer src="portfolio.js"></script>
+
+  <!-- p5.js library: must load BEFORE sketch.js -->
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.11.1/lib/p5.min.js"></script>
+</head>
+
+<!-- "locked": no scrolling while the black surface is still burning -->
+<body class="locked">
+
+  <!-- Start screen: a blinking cursor while everything loads, then
+       "CLICK TO START" is typed out; clicking it starts the intro (quote.js) -->
+  <div class="start" id="start">
+    <p class="start-line"><button class="start-btn" id="start-btn" type="button" disabled></button><span class="start-cursor"></span></p>
+  </div>
+
+  <!-- Sound switch, top right: the current choice is bold -->
+  <div class="sound-switch" id="sound-switch">
+    <span class="sound-label">Sound:</span>
+    <button class="ui-link sound-opt is-on" id="sound-on" type="button">On</button>
+    <span class="sound-sep">-</span>
+    <button class="ui-link sound-opt" id="sound-off" type="button">Off</button>
+  </div>
+
+  <!-- Top menu -->
+  <nav class="top-nav">
+    <button class="ui-link" id="nav-home" type="button">Home</button>
+    <button class="ui-link" id="nav-info" type="button">Information</button>
+  </nav>
+
+  <!-- Information layer: grey, blurs everything below it. Opened by INFORMATION. -->
+  <div class="info" id="info" aria-hidden="true">
+    <dl class="info-list">
+      <dt>Your Name</dt>
+      <dd>Nguyen Tuong Lam</dd>
+
+      <dt>Your Group Name</dt>
+      <dd>Tên nhóm là gì đây?</dd>
+
+      <dt>Group member’s name</dt>
+      <dd>
+        Nguyen Tuong Lam<br>
+        Nguyen Hoang Tue Minh<br>
+        Nguyen Huynh Hanh Nhi<br>
+        Phan Minh Nghia<br>
+        Phan Le Phuong Uyen
+      </dd>
+
+      <dt>Course code, name, time</dt>
+      <dd>COMM2754 - Digital Media Specialisation 1 - 26t3</dd>
+
+      <dt>Complete affiliation</dt>
+      <dd>RMIT University Vietnam, Saigon South Campus, School of Communication and Design, Digital Media Program</dd>
+
+      <dt>Current date</dt>
+      <dd>19 - 11 - 2026</dd>
+
+      <dt>Complete SDG</dt>
+      <dd>SDG 5 - Gender Equality | Achieve gender equality and empower all <br>
+        women and girls.</dd>
+
+      <dt>Quote</dt>
+      <dd>“The central question of gender equality is a question of power.”</dd>
+
+      <dt>CTA</dt>
+      <dd>Pass the mic. Nominate a woman. Change who decides.</dd>
+
+      <dt>Sub CTA</dt>
+      <dd>Taking the mic has a cost. Silence costs more.</dd>
+
+      <dt>Audience</dt>
+      <dd>Young adults (18 - 25)</dd>
+    </dl>
+  </div>
+
+  <!-- Bottom left: CUSTOMIZE + keyboard hints (after the intro) -->
+  <div class="tools" id="tools">
+    <div class="custom-wrap" id="custom-wrap">
+    <div class="custom-panel" id="custom-panel">
+      <p class="custom-item custom-label">Color</p>
+      <div class="custom-item color-row">
+        <button class="swatch" data-i="0" type="button" aria-label="Pick colour 1"></button>
+        <input type="text" class="hex" data-i="0" maxlength="7" spellcheck="false" aria-label="Colour 1 HEX">
+      </div>
+      <div class="custom-item color-row">
+        <button class="swatch" data-i="1" type="button" aria-label="Pick colour 2"></button>
+        <input type="text" class="hex" data-i="1" maxlength="7" spellcheck="false" aria-label="Colour 2 HEX">
+      </div>
+      <div class="custom-item color-row">
+        <button class="swatch" data-i="2" type="button" aria-label="Pick colour 3"></button>
+        <input type="text" class="hex" data-i="2" maxlength="7" spellcheck="false" aria-label="Colour 3 HEX">
+      </div>
+      <div class="custom-item speed-head">
+        <span class="custom-label">Burn speed</span>
+        <span id="speed-value" class="slider-value"></span>
+      </div>
+      <div class="custom-item speed-row">
+        <span class="speed-end">Low</span>
+        <input type="range" id="speed" class="slider" min="0.2" max="2" step="0.1" aria-label="Burn speed">
+        <span class="speed-end">High</span>
+      </div>
+      <div class="custom-item speed-head">
+        <span class="custom-label">Background flow</span>
+        <span id="flow-value" class="slider-value"></span>
+      </div>
+      <div class="custom-item speed-row">
+        <span class="speed-end">Low</span>
+        <input type="range" id="flow" class="slider" min="0" max="3" step="0.05" aria-label="Background flow">
+        <span class="speed-end">High</span>
+      </div>
+      <div class="custom-item speed-head">
+        <span class="custom-label">Background cramped</span>
+        <span id="cramped-value" class="slider-value"></span>
+      </div>
+      <div class="custom-item speed-row">
+        <span class="speed-end">Low</span>
+        <input type="range" id="cramped" class="slider" min="0" max="1" step="0.01" aria-label="Background cramped">
+        <span class="speed-end">High</span>
+      </div>
+    </div>
+    <button class="ui-link" id="btn-customize" type="button">Customize</button>
+    </div>
+    <p class="shot-hint">Press P to pause</p>
+    <p class="shot-hint">Press S to screenshot</p>
+    <p class="shot-hint">Press R to make new random color composition</p>
+  </div>
+
+  <!-- Colour picker (glass), opened by the colour squares in the CUSTOMIZE menu -->
+  <div class="picker" id="picker">
+    <div class="picker-sv" id="picker-sv"><div class="picker-dot" id="picker-dot"></div></div>
+    <div class="picker-hue" id="picker-hue"><div class="picker-hue-dot" id="picker-hue-dot"></div></div>
+  </div>
+
+  <!-- "scroll" hint, fixed at the bottom of the screen -->
+  <p class="scroll-hint">scroll</p>
+
+  <!-- Makes the page tall enough to scroll (height set by quote.js) -->
+  <div class="scroll-track" id="scroll-track"></div>
+
+  <!--
+    The text, written as p5.js code. quote.js types it out with the scroll.
+    - data-scroll = how much scrolling a section takes (% of screen height)
+    - class "code": syntax is dark grey, the words are white
+    - <mark> = black highlight
+    The page moves up with the cursor and lines erase themselves at the top.
+  -->
+  <div class="stream" id="stream">
+  <div class="stream-inner" id="stream-inner">
+
+  <!-- 01. Quote + call to action -->
+  <section class="panel sec sec-1" data-scroll="170">
+<pre class="code type">// <a class="link" href="https://sdgs.un.org/goals/goal5" target="_blank" rel="noopener">SDG 5: gender equality</a>
+
+const QUESTION =</pre>
+    <p class="title type"><a class="link" href="https://www.un.org/sg/en/content/sg/statements/2018-03-08/secretary-generals-video-message-for-international-womens-day-scroll-down-for-french-version" target="_blank" rel="noopener">“The central question of gender equality is a <br>question of power.”</a></p>
+    <p class="cite type">(Guterres 2018)</p>
+<pre class="code type">
+function setup() {
+  <mark>pass("the mic");</mark>
+  <mark>nominate("a woman");</mark>
+  <mark>change("who decides");</mark>
+}</pre>
+  </section>
+
+  <!-- 02. Paragraph, part 1 -->
+  <section class="panel sec sec-2" data-scroll="170">
+<pre class="code type">// For millennia, women have been constrained by
+// oppressive customs, restrictive laws and
+// disproportionate social expectations.
+
+class Woman {
+  constructor() {
+    // Central to this subordination is the enduring
+    // construction of women as the <mark>“weaker sex”</mark>,
+    // fragile and in need of protection,
+    this.label = "weaker sex";
+  }
+}
+
+// a notion that paradoxically legitimised male control.</pre>
+  </section>
+
+  <!-- 03. Paragraph, part 2 -->
+  <section class="panel sec sec-3" data-scroll="210">
+<pre class="code type">/*
+  Although the expansion of human rights discourse has
+  since given women greater scope for advocacy, a
+  structural imbalance persists: power in parliaments,
+  corporate boardrooms and most decision-making spaces
+  remains predominantly male.
+*/
+if (power === "predominantly male") {
+  // <mark>This imbalance illustrates why the central question</mark>
+  // <mark>of gender equality is, at its core, a question of</mark>
+  // <mark>power: who holds it, who is excluded from it, and</mark>
+  // <mark>who has the authority to redistribute it.</mark>
+}</pre>
+  </section>
+
+  <!-- 04. Paragraph, part 3 -->
+  <section class="panel sec sec-4" data-scroll="210">
+<pre class="code type">// Substantive change therefore requires not only the
+// efforts of those seeking access, but also the
+// cooperation of those who already hold power.
+while (power.isHeld()) {
+  // Accordingly, contemporary feminism depends on the
+  // engagement of progressive men willing to cede
+  // decision-making space and use their influence to
+  // amplify women’s voices.
+  cede(space);
+  amplify(womensVoices);
+}
+
+// Gender equality, the core objective of SDG 5, should
+// thus be understood not as a women’s issue but as a
+// collective societal responsibility.
+// Hence the call to action:
+<mark>pass("the mic");</mark>
+<mark>nominate("a woman");</mark>
+<mark>change("who decides");</mark></pre>
+  </section>
+
+  </div>
+  </div>
+
+  <!-- 05. Closing line, top right. Once typed, the closing fire starts.
+          "Silence costs more." is drawn by sketch.js where the page has burnt. -->
+  <section class="panel" data-scroll="100" data-final>
+    <p class="final type">Taking the mic has a cost.</p>
+  </section>
+
+  <!-- Small technical marks (crosses, ticks) scattered over the page; filled in by quote.js -->
+  <div class="marks" id="marks" aria-hidden="true"></div>
+
+  <!-- Generative art: fire intro, colour field, closing fire -->
+  <script src="sketch.js"></script>
+  <!-- Start screen, typing, quote animation, menus -->
+  <script src="quote.js"></script>
+  <!-- Sounds: fire, background loop, hover (files in sounds/) -->
+  <script src="audio.js"></script>
+</body>
+</html>

@@ -21,11 +21,11 @@ addEventListener('DOMContentLoaded', () => {
   const inside = parent !== window, home = '../../#experience';
   document.documentElement.classList.toggle('embedded', inside);
   // Back, or Escape: inside the portfolio the frame is closed; on its own, back to the portfolio
-  sheet.addEventListener('closed', () => inside ? parent.postMessage('palimpsest:closed', location.origin) : location.assign(home));
+  sheet.addEventListener('closed', () => inside ? parent.postMessage('live:closed', location.origin) : location.assign(home));
   addEventListener('message', e => {
     if (e.origin !== location.origin) return;
-    if (e.data === 'palimpsest:open' && !document.querySelector('.paint-studio')?.open) studio.open();
-    if (e.data === 'palimpsest:back') document.querySelector('.paint-studio .close')?.click();
+    if (e.data === 'live:open' && !document.querySelector('.paint-studio')?.open) studio.open();
+    if (e.data === 'live:back') document.querySelector('.paint-studio .close')?.click();
   });
   studio.open();
 });
